@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FiX } from 'react-icons/fi';
 import TEXTS from '@shared/i18n';
+import { useModal } from '../../hooks/useModal';
 import Button from '../Button/Button';
 import type { ButtonProps } from '../Button/Button';
 import {
@@ -47,20 +48,7 @@ export default function Dialog({
   isPrimaryLoading = false,
   disableCloseOnBackdrop = false,
 }: DialogProps) {
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  const panelRef = useModal(open, onClose);
 
   if (!open) {
     return null;
@@ -81,8 +69,10 @@ export default function Dialog({
   };
 
   return createPortal(
-    <Backdrop onClick={handleBackdropClick} aria-hidden="true">
+    <Backdrop onClick={handleBackdropClick}>
       <Panel
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={title}

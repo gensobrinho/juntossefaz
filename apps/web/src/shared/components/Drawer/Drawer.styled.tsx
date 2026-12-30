@@ -17,9 +17,10 @@ export const Panel = styled.aside<{ $width: string }>(({ theme, $width }) => ({
   boxSizing: 'border-box',
   width: $width,
   maxWidth: '100vw',
-  height: '100vh',
+  height: '100dvh',
   backgroundColor: theme.colors.default.surface,
   borderLeft: `1px solid ${theme.colors.default.border}`,
+  '&:focus': { outline: 'none' },
   boxShadow: '-8px 0 24px rgba(27, 58, 75, 0.12)',
 }));
 
@@ -33,6 +34,7 @@ export const Header = styled.div(({ theme }) => ({
 }));
 
 export const Title = styled.h2(({ theme }) => ({
+  fontFamily: theme.fonts.heading,
   margin: 0,
   fontSize: 20,
   fontWeight: 700,

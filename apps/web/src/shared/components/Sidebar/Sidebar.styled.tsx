@@ -9,7 +9,8 @@ export const SidebarRoot = styled.aside(({ theme }) => ({
   minWidth: 240,
   height: '100%',
   padding: '32px 20px',
-  backgroundColor: theme.colors.default.accent,
+  backgroundColor: theme.colors.default.surface,
+  borderRight: `1px solid ${theme.colors.default.border}`,
   color: theme.colors.default.primaryText,
 }));
 
@@ -51,10 +52,11 @@ export const NavItem = styled(NavLink)(({ theme }) => {
     textDecoration: 'none',
     transition: 'background-color 150ms ease',
     '&:hover': {
-      backgroundColor: 'rgba(255, 255, 255, 0.28)',
+      backgroundColor: colors.disabledBg,
     },
     '&.active': {
-      backgroundColor: 'rgba(255, 255, 255, 0.45)',
+      backgroundColor: colors.accentSurface,
+      color: colors.accentHover,
       fontWeight: 600,
     },
     '&:focus': { outline: 'none' },

@@ -17,7 +17,7 @@ export interface SidebarProps {
 export default function Sidebar({ items }: SidebarProps) {
   return (
     <SidebarRoot aria-label={TEXTS.sidebar.navigation}>
-      <BrandLink to={RoutesEnum.HOME}>{TEXTS.sidebar.brand}</BrandLink>
+      <BrandLink to={RoutesEnum.ADMIN}>{TEXTS.sidebar.brand}</BrandLink>
       <NavList>
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavItem key={to} to={to} end={end}>

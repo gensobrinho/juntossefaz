@@ -5,6 +5,8 @@ export { default as Breadcrumb } from './Breadcrumb/Breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from './Breadcrumb/Breadcrumb';
 export { default as Button } from './Button/Button';
 export type { ButtonProps } from './Button/Button';
+export { default as ButtonLink } from './ButtonLink/ButtonLink';
+export type { ButtonLinkProps } from './ButtonLink/ButtonLink';
 export { default as Dialog } from './Dialog/Dialog';
 export type { DialogProps } from './Dialog/Dialog';
 export { default as Drawer } from './Drawer/Drawer';
