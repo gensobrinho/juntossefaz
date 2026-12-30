@@ -1,4 +1,4 @@
-import { createMockStore } from '../../../shared/mocks/mockApi';
+import { createMockStore, MockApiError } from '../../../shared/mocks/mockApi';
 import { productMockStore } from '../../Products/mocks/product-responses.mock';
 import type { TOrder, TOrderEvent, TOrderStatus } from '../types/TOrder';
 import { createOrderSeed } from './orders.mock';
@@ -47,4 +47,15 @@ export function readOrders(): TOrder[] {
     orderMockStore.write(orders);
   }
   return orders;
+}
+
+export function requireOrder(order: TOrder | undefined): TOrder {
+  if (!order) {
+    throw new MockApiError(404, 'order_not_found', 'Pedido não encontrado.');
+  }
+  return order;
+}
+
+export function saveOrder(updated: TOrder) {
+  orderMockStore.write(readOrders().map((order) => (order.id === updated.id ? updated : order)));
 }

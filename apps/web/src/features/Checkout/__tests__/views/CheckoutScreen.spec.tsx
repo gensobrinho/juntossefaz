@@ -1,12 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react';
+import { Route, Routes } from 'react-router-dom';
 import { vanillaStore } from '../../../../shared/store';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
 import cartManager from '../../../Cart/services';
 import { orderMockStore } from '../../../Orders/mocks/order-responses.mock';
 import { productMockStore } from '../../../Products/mocks/product-responses.mock';
+import PaymentScreen from '../../../Payment/views/PaymentScreen';
 import checkoutManager from '../../services';
 import CheckoutScreen from '../../views/CheckoutScreen';
+
+const renderCheckout = () => renderWithProviders(
+  <Routes>
+    <Route path="/checkout" element={<CheckoutScreen />} />
+    <Route path="/pagamento/:token" element={<PaymentScreen />} />
+  </Routes>,
+  { initialEntries: ['/checkout'] },
+);
 
 const FIELDS: Array<[RegExp, string]> = [
   [/^Nome completo/, 'Ana Exemplo'],
@@ -41,13 +51,13 @@ describe('CheckoutScreen', () => {
   });
 
   it('should show the shipping in the total', async () => {
-    renderWithProviders(<CheckoutScreen />);
+    renderCheckout();
     expect(await screen.findByText(/399,70/)).toBeTruthy();
   });
 
   it('should focus the first invalid field without creating an order', async () => {
     const placeOrder = jest.spyOn(checkoutManager, 'placeOrder');
-    renderWithProviders(<CheckoutScreen />);
+    renderCheckout();
     await screen.findByText(/399,70/);
     submit();
 
@@ -56,14 +66,14 @@ describe('CheckoutScreen', () => {
     expect(placeOrder).not.toHaveBeenCalled();
   });
 
-  it('should create an unpaid order, reserve the stock and clear the cart', async () => {
+  it('should create an unpaid order, reserve the stock and open the payment', async () => {
     const stock = getStock('prod-1') ?? 0;
-    renderWithProviders(<CheckoutScreen />);
+    renderCheckout();
     await screen.findByText(/399,70/);
     fillForm();
     submit();
 
-    expect(await screen.findByText(/^Pedido #\d+ criado$/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Pague com Pix para confirmar' }, { timeout: 3000 })).toBeTruthy();
     const [order] = orderMockStore.read();
     expect(order).toMatchObject({
       status: 'awaiting_payment',
@@ -77,7 +87,7 @@ describe('CheckoutScreen', () => {
 
   it('should keep the cart when the product ran out of stock', async () => {
     productMockStore.write(productMockStore.read().map((product) => ({ ...product, stock: 1 })));
-    renderWithProviders(<CheckoutScreen />);
+    renderCheckout();
     await screen.findByText(/399,70/);
     fillForm();
     submit();
@@ -88,7 +98,7 @@ describe('CheckoutScreen', () => {
 
   it('should reuse the idempotency key when the same order is sent again', async () => {
     const placeOrder = jest.spyOn(checkoutManager, 'placeOrder').mockRejectedValue(new Error('offline'));
-    renderWithProviders(<CheckoutScreen />);
+    renderCheckout();
     await screen.findByText(/399,70/);
     fillForm();
     submit();

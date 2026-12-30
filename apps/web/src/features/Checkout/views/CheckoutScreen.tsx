@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { generatePath, useNavigate } from 'react-router-dom';
 import { Button, ButtonLink, Input, Select, StatusMessage } from '@shared/components';
 import TEXTS from '@shared/i18n';
 import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
@@ -26,13 +27,13 @@ const { fields, methods } = TEXTS.checkout;
 const PAYMENT_METHODS = Object.entries(methods) as Array<[TPaymentMethod, readonly [string, string]]>;
 
 export default function CheckoutScreen() {
+  const navigate = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const { items, subtotalInCents, clearCart } = useCart();
   const { shippingInCents, error: shippingError, refetch: refetchShipping } = useShipping();
   const { form, setField, getFieldProps, validate } = useCheckoutForm();
   const { placeOrder, isPlacing } = usePlaceOrder();
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [createdNumber, setCreatedNumber] = useState<number | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -49,26 +50,13 @@ export default function CheckoutScreen() {
 
     setSubmitError(null);
     try {
-      const { number } = await placeOrder({ form, items });
-      setCreatedNumber(number);
+      const { trackingToken } = await placeOrder({ form, items });
+      navigate(generatePath(RoutesEnum.PAYMENT, { token: trackingToken }), { replace: true });
       clearCart();
     } catch (error) {
       setSubmitError(getErrorMessage(error, TEXTS.checkout.errors.submit));
     }
   };
-
-  if (createdNumber !== null) {
-    return (
-      <Container>
-        <StatusMessage
-          title={TEXTS.checkout.created.title(createdNumber)}
-          description={TEXTS.checkout.created.description}
-        >
-          <ButtonLink to={RoutesEnum.PRODUCTS}>{TEXTS.checkout.created.action}</ButtonLink>
-        </StatusMessage>
-      </Container>
-    );
-  }
 
   if (items.length === 0) {
     return (
