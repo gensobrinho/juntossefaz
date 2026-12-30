@@ -2,15 +2,17 @@ import { generatePath, Link } from 'react-router-dom';
 import { ButtonLink, Spinner, StatusMessage } from '@shared/components';
 import TEXTS from '@shared/i18n';
 import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
+import { useShipping } from '@features/Checkout/hooks/useShipping';
 import { useCatalog } from '@features/Products/hooks/useCatalog';
 import type { TProduct } from '@features/Products/types/TProduct';
 import ProductGrid from '@features/Products/views/ProductGrid';
-import { SectionTitle } from '../../../shared/styles/layout';
+import { Container, SectionTitle } from '../../../shared/styles/layout';
 import { formatCurrency } from '../../../shared/utils/format';
 import {
   CategoryLink,
   CategoryList,
   Closing,
+  Delivery,
   Faq,
   Home,
   HomeContent,
@@ -41,6 +43,7 @@ function getCategoryCovers(products: TProduct[]): TProduct[] {
 
 export default function HomeScreen() {
   const { products, isLoading, error, refetch } = useCatalog({ limit: CATALOG_SAMPLE });
+  const { shippingInCents } = useShipping();
 
   const featured = products.filter((product) => product.isFeatured);
   const featuredGrid = featured.slice(0, GRID_LIMIT);
@@ -121,6 +124,15 @@ export default function HomeScreen() {
           ))}
         </Steps>
       </Section>
+
+      {shippingInCents !== null && (
+        <Delivery>
+          <Container>
+            <SectionTitle>{TEXTS.landing.delivery.title}</SectionTitle>
+            <p>{TEXTS.landing.delivery.description(formatCurrency(shippingInCents))}</p>
+          </Container>
+        </Delivery>
+      )}
 
       <Section>
         <Faq>

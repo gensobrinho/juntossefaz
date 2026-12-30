@@ -139,6 +139,15 @@ export const Steps = styled.ol(({ theme }) => ({
   [MOBILE]: { li: { gridTemplateColumns: 'minmax(0, 1fr)', padding: '18px 0' } },
 }));
 
+export const Delivery = styled.section({
+  marginTop: 88,
+  padding: '72px 0',
+  backgroundColor: '#F2B33D',
+  h2: { maxWidth: '18ch', fontSize: 'clamp(34px, 5vw, 60px)', lineHeight: 1.04 },
+  p: { margin: '20px 0 0', maxWidth: '52ch', fontSize: 18 },
+  [MOBILE]: { marginTop: 56, padding: '48px 0' },
+});
+
 export const Faq = styled.div(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.6fr)',
