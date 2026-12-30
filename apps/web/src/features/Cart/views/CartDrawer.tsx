@@ -19,9 +19,9 @@ export default function CartDrawer() {
   const navigate = useNavigate();
   const { items, isOpen, subtotalInCents, closeCart, changeQuantity, removeItem } = useCart();
 
-  const goToCatalog = () => {
+  const goTo = (route: RoutesEnum) => {
     closeCart();
-    navigate(RoutesEnum.PRODUCTS);
+    navigate(route);
   };
 
   return (
@@ -35,13 +35,15 @@ export default function CartDrawer() {
             <span>{TEXTS.cart.subtotal}</span>
             <strong>{formatCurrency(subtotalInCents)}</strong>
           </SubtotalRow>
+          <p>{TEXTS.cart.shippingNote}</p>
+          <Button fullWidth onClick={() => goTo(RoutesEnum.CHECKOUT)}>{TEXTS.cart.checkout}</Button>
         </CartFooter>
       )}
     >
       {items.length === 0 ? (
         <EmptyCart>
           <p>{TEXTS.cart.empty}</p>
-          <Button variant="secondary" onClick={goToCatalog}>{TEXTS.cart.emptyAction}</Button>
+          <Button variant="secondary" onClick={() => goTo(RoutesEnum.PRODUCTS)}>{TEXTS.cart.emptyAction}</Button>
         </EmptyCart>
       ) : (
         <CartList>

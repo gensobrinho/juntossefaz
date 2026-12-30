@@ -1,9 +1,11 @@
-import { MockApiError, mockResponse } from '../../../shared/mocks/mockApi';
+import { createMockStore, MockApiError, mockResponse } from '../../../shared/mocks/mockApi';
 import { normalizeText } from '../../../shared/utils/format';
 import { paginate } from '../../../shared/utils/paginate';
 import type { TGetProductsParams } from '../types/IProductRepository';
 import type { TProduct, TProductSort } from '../types/TProduct';
 import { createProductSeed } from './products.mock';
+
+export const productMockStore = createMockStore<TProduct[]>('products', createProductSeed);
 
 const COMPARATORS: Record<TProductSort, (a: TProduct, b: TProduct) => number> = {
   recent: (a, b) => b.createdAt.localeCompare(a.createdAt),
@@ -14,7 +16,7 @@ const COMPARATORS: Record<TProductSort, (a: TProduct, b: TProduct) => number> = 
 
 export async function mockGetProducts(params: TGetProductsParams) {
   const search = normalizeText(params.search ?? '');
-  const products = createProductSeed()
+  const products = productMockStore.read()
     .filter((product) => !search || normalizeText(`${product.name} ${product.category}`).includes(search))
     .filter((product) => !params.category || product.category === params.category)
     .filter((product) => !params.status || product.status === params.status)
@@ -23,7 +25,7 @@ export async function mockGetProducts(params: TGetProductsParams) {
 }
 
 export async function mockGetProductBySlug(slug: string) {
-  const product = createProductSeed().find((item) => item.slug === slug && item.status === 'active');
+  const product = productMockStore.read().find((item) => item.slug === slug && item.status === 'active');
   if (!product) {
     throw new MockApiError(404, 'product_not_found', 'Produto não encontrado.');
   }
@@ -31,7 +33,7 @@ export async function mockGetProductBySlug(slug: string) {
 }
 
 export async function mockGetCategories() {
-  const active = createProductSeed().filter((product) => product.status === 'active');
+  const active = productMockStore.read().filter((product) => product.status === 'active');
   const categories = [...new Set(active.map((product) => product.category))];
   return mockResponse(categories.sort((a, b) => a.localeCompare(b, 'pt-BR')));
 }

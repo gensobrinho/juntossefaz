@@ -28,3 +28,25 @@ export const SectionTitle = styled.h2(({ theme }) => ({
   fontWeight: 700,
   lineHeight: 1.15,
 }));
+
+export const Panel = styled.section(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 20,
+  boxSizing: 'border-box',
+  minWidth: 0,
+  padding: 24,
+  border: `1px solid ${theme.colors.default.border}`,
+  borderRadius: 12,
+  backgroundColor: theme.colors.default.surface,
+  [MOBILE]: { padding: 18 },
+}));
+
+export const PanelTitle = styled.h2(({ theme }) => ({
+  margin: 0,
+  color: theme.colors.default.primaryText,
+  fontFamily: theme.fonts.heading,
+  fontSize: 20,
+  fontWeight: 700,
+  lineHeight: 1.25,
+}));

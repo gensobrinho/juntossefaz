@@ -58,12 +58,13 @@ export const EmptyCart = styled.div(({ theme }) => ({
   p: { margin: 0, fontSize: 16 },
 }));
 
-export const CartFooter = styled.div({
+export const CartFooter = styled.div(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: 10,
   width: '100%',
-});
+  p: { margin: 0, color: theme.colors.default.secondaryText, fontSize: 14 },
+}));
 
 export const SubtotalRow = styled.div(({ theme }) => ({
   display: 'flex',

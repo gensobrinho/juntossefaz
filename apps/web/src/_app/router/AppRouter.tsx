@@ -1,4 +1,5 @@
 import LoginScreen from '@/src/features/Auth/views/LoginScreen';
+import CheckoutScreen from '@features/Checkout/views/CheckoutScreen';
 import DemoFormScreen from '@/src/features/Demo/views/DemoFormScreen';
 import DemoScreen from '@/src/features/Demo/views/DemoScreen';
 import Home from '@features/Home/views/Home';
@@ -31,6 +32,7 @@ export function AppRouter() {
             <Route path={RoutesEnum.HOME} element={<HomeScreen />} />
             <Route path={RoutesEnum.PRODUCTS} element={<CatalogScreen />} />
             <Route path={RoutesEnum.PRODUCT} element={<ProductScreen />} />
+            <Route path={RoutesEnum.CHECKOUT} element={<CheckoutScreen />} />
             <Route path="*" element={<NotFoundScreen />} />
           </Route>
           <Route path={RoutesEnum.LOGIN} element={<LoginScreen />} />
