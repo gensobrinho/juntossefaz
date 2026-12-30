@@ -20,3 +20,5 @@ export type TProduct = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type TProductSort = 'recent' | 'price-asc' | 'price-desc' | 'name';

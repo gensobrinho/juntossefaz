@@ -11,6 +11,15 @@ export const Container = styled.div({
   [MOBILE]: { padding: '0 20px' },
 });
 
+export const PageTitle = styled.h1(({ theme }) => ({
+  margin: 0,
+  color: theme.colors.default.primaryText,
+  fontFamily: theme.fonts.heading,
+  fontSize: 'clamp(30px, 4vw, 42px)',
+  fontWeight: 700,
+  lineHeight: 1.1,
+}));
+
 export const SectionTitle = styled.h2(({ theme }) => ({
   margin: 0,
   color: theme.colors.default.primaryText,

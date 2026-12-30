@@ -1,4 +1,5 @@
 import styled from '@emotion/styled';
+import { Link } from 'react-router-dom';
 import { MOBILE } from '../../../../shared/styles/layout';
 
 export const Grid = styled.ul({
@@ -12,17 +13,20 @@ export const Grid = styled.ul({
 });
 
 export const CardRoot = styled.article(({ theme }) => ({
+  position: 'relative',
   boxSizing: 'border-box',
   height: '100%',
   borderRadius: 12,
   outline: '2px solid transparent',
   outlineOffset: 8,
   transition: 'outline-color 150ms ease',
+  '&:has(a:focus-visible)': { outlineColor: theme.colors.default.focus },
   '@media (hover: hover)': { '&:hover': { outlineColor: theme.colors.default.accent } },
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 }));
 
 export const CardImage = styled.div(({ theme }) => ({
+  position: 'relative',
   overflow: 'hidden',
   aspectRatio: '1',
   borderRadius: 12,
@@ -30,12 +34,20 @@ export const CardImage = styled.div(({ theme }) => ({
   img: { display: 'block', width: '100%', height: '100%', objectFit: 'cover' },
 }));
 
-export const CardName = styled.h3(({ theme }) => ({
+export const SoldOutTag = styled.div({ position: 'absolute', left: 12, top: 12 });
+
+export const CardName = styled.h3({
   margin: '14px 0 4px',
-  color: theme.colors.default.primaryText,
   fontSize: 16,
   fontWeight: 500,
   lineHeight: 1.35,
+});
+
+export const CardLink = styled(Link)(({ theme }) => ({
+  color: theme.colors.default.primaryText,
+  textDecoration: 'none',
+  '&::after': { content: '""', position: 'absolute', inset: 0 },
+  '&:focus': { outline: 'none' },
 }));
 
 export const CardPrice = styled.p(({ theme }) => ({
