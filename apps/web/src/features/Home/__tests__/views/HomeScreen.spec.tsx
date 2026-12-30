@@ -18,6 +18,21 @@ describe('HomeScreen', () => {
     expect(screen.getAllByRole('article')).toHaveLength(8);
   });
 
+  it('should link each category to the filtered catalog', async () => {
+    renderWithProviders(<HomeScreen />);
+
+    const link = await screen.findByRole('link', { name: 'Eletrônicos' });
+    expect(link.getAttribute('href')).toBe('/produtos?categoria=Eletr%C3%B4nicos');
+  });
+
+  it('should highlight an available product outside the grids', async () => {
+    renderWithProviders(<HomeScreen />);
+
+    const link = await screen.findByRole('link', { name: 'Ver detalhes' });
+    expect(link.getAttribute('href')).toBe('/produtos/caneca-esmaltada');
+    expect(screen.getAllByRole('heading', { name: 'Caneca de 350 ml' })).toHaveLength(1);
+  });
+
   it('should load the products again after an error', async () => {
     jest.spyOn(productManager, 'getCatalog').mockRejectedValueOnce(new Error('offline'));
 
