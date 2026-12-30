@@ -1,6 +1,8 @@
 export { default as BoxContent } from './BoxContent/BoxContent';
 export { default as Divider } from './Divider/Divider';
 
+export { default as Badge } from './Badge/Badge';
+export type { BadgeProps, BadgeTone } from './Badge/Badge';
 export { default as Breadcrumb } from './Breadcrumb/Breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from './Breadcrumb/Breadcrumb';
 export { default as Button } from './Button/Button';
@@ -15,6 +17,8 @@ export { default as Input } from './Input/Input';
 export type { InputProps } from './Input/Input';
 export { default as InputWithIcon } from './InputWithIcon/InputWithIcon';
 export type { InputWithIconProps } from './InputWithIcon/InputWithIcon';
+export { default as Pagination } from './Pagination/Pagination';
+export type { PaginationProps } from './Pagination/Pagination';
 export { default as Select } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { default as Sidebar } from './Sidebar/Sidebar';
