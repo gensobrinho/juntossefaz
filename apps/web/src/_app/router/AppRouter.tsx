@@ -2,12 +2,15 @@ import LoginScreen from '@/src/features/Auth/views/LoginScreen';
 import DemoFormScreen from '@/src/features/Demo/views/DemoFormScreen';
 import DemoScreen from '@/src/features/Demo/views/DemoScreen';
 import Home from '@features/Home/views/Home';
+import HomeScreen from '@features/Home/views/HomeScreen';
 import UserCreateScreen from '@/src/features/User/views/UserCreateScreen';
 import UserScreen from '@/src/features/User/views/UserScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../layout/AppLayout';
+import NotFoundScreen from '../layout/NotFoundScreen';
+import { StoreLayout } from '../layout/StoreLayout';
 import { RoutesEnum } from '../types/RoutesEnum';
 import { PrivateRoute } from './PrivateRoute';
 
@@ -22,10 +25,14 @@ export function AppRouter() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          <Route element={<StoreLayout />}>
+            <Route path={RoutesEnum.HOME} element={<HomeScreen />} />
+            <Route path="*" element={<NotFoundScreen />} />
+          </Route>
           <Route path={RoutesEnum.LOGIN} element={<LoginScreen />} />
           <Route element={<PrivateRoute />}>
             <Route element={<AppLayout />}>
-              <Route path={RoutesEnum.HOME} element={<Home />} />
+              <Route path={RoutesEnum.ADMIN} element={<Home />} />
               <Route path={RoutesEnum.DEMO_CREATE} element={<DemoFormScreen />} />
               <Route path={RoutesEnum.DEMO_EDIT} element={<DemoFormScreen />} />
               <Route path={RoutesEnum.DEMO} element={<DemoScreen />} />

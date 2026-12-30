@@ -2,10 +2,6 @@ import { useEffect, useRef } from 'react';
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)';
 
-/**
- * Comportamento comum de janelas modais: Esc fecha, o foco entra na janela,
- * não sai com Tab e volta para onde estava ao fechar.
- */
 export function useModal(open: boolean, onClose: () => void) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);

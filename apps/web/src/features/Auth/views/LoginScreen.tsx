@@ -21,7 +21,7 @@ const LoginScreen = () => {
   }
 
   if (user) {
-    return <Navigate to={RoutesEnum.HOME} replace />;
+    return <Navigate to={RoutesEnum.ADMIN} replace />;
   }
 
   return (

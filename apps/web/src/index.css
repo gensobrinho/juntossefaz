@@ -11,6 +11,8 @@
 
 body {
   margin: 0;
+  background: #ffffff;
+  color: #12163a;
   min-width: 320px;
 }
 
@@ -24,3 +26,8 @@ select,
 textarea {
   font-family: inherit;
 }
+img {
+  display: block;
+  max-width: 100%;
+}
+html { scrollbar-gutter: stable; }

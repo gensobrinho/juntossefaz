@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/** Volta ao topo ao trocar de página; respeita links com âncora. */
 export function ScrollToTop() {
   const { pathname, hash } = useLocation();
 

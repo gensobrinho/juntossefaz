@@ -21,6 +21,8 @@ export { default as Sidebar } from './Sidebar/Sidebar';
 export type { SidebarNavItem, SidebarProps } from './Sidebar/Sidebar';
 export { default as Spinner } from './Spinner/Spinner';
 export type { SpinnerProps } from './Spinner/Spinner';
+export { default as StatusMessage } from './StatusMessage/StatusMessage';
+export type { StatusMessageProps } from './StatusMessage/StatusMessage';
 export { default as Textarea } from './Textarea/Textarea';
 export type { TextareaProps } from './Textarea/Textarea';
 export { ToastProvider, useToast, setToast } from './Toast';
