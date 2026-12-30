@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Container, MOBILE } from '../../shared/styles/layout';
 
 export const LayoutRoot = styled.div({
@@ -44,6 +44,25 @@ export const Brand = styled(Link)(({ theme }) => ({
   textDecoration: 'none',
   '&:focus-visible': { outline: `2px solid ${theme.colors.default.focus}`, outlineOffset: 4 },
   [MOBILE]: { fontSize: 21 },
+}));
+
+export const Nav = styled.nav({
+  display: 'flex',
+  gap: 8,
+  [MOBILE]: { marginLeft: 'auto' },
+});
+
+export const NavItem = styled(NavLink)(({ theme }) => ({
+  padding: '10px 12px',
+  borderRadius: 8,
+  color: theme.colors.default.primaryText,
+  fontSize: 16,
+  fontWeight: 500,
+  textDecoration: 'none',
+  '&:hover': { backgroundColor: theme.colors.default.disabledBg },
+  '&.active': { color: theme.colors.default.accent },
+  '&:focus-visible': { outline: `2px solid ${theme.colors.default.focus}` },
+  [MOBILE]: { padding: '10px 6px' },
 }));
 
 export const Main = styled.main({ flex: 1, '&:focus': { outline: 'none' } });

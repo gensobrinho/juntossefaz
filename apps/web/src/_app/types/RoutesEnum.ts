@@ -1,5 +1,7 @@
 export enum RoutesEnum {
   HOME = '/',
+  PRODUCTS = '/produtos',
+  PRODUCT = '/produtos/:slug',
   ADMIN = '/admin',
   DEMO = '/demo',
   DEMO_CREATE = '/demo/novo',

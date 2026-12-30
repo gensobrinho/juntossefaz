@@ -10,6 +10,8 @@ import {
   HeaderContent,
   LayoutRoot,
   Main,
+  Nav,
+  NavItem,
   SkipLink,
 } from './StoreLayout.styled';
 
@@ -23,6 +25,10 @@ export function StoreLayout() {
       <Header>
         <HeaderContent>
           <Brand to={RoutesEnum.HOME}>{TEXTS.store.brand}</Brand>
+          <Nav aria-label={TEXTS.store.navigation}>
+            <NavItem to={RoutesEnum.HOME} end>{TEXTS.store.nav.home}</NavItem>
+            <NavItem to={RoutesEnum.PRODUCTS}>{TEXTS.store.nav.products}</NavItem>
+          </Nav>
         </HeaderContent>
       </Header>
       <Main id={MAIN_ID} tabIndex={-1}>

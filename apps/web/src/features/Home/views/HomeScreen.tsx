@@ -1,14 +1,17 @@
+import { Link } from 'react-router-dom';
 import { Spinner, StatusMessage } from '@shared/components';
 import TEXTS from '@shared/i18n';
+import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
 import { useCatalog } from '@features/Products/hooks/useCatalog';
 import ProductGrid from '@features/Products/views/ProductGrid';
 import { SectionTitle } from '../../../shared/styles/layout';
-import { Home, HomeContent, HomeText, HomeTitle, ProductSections, Section } from './styles/HomeScreen.styled';
+import { Home, HomeContent, HomeText, HomeTitle, ProductSections, Section, SectionHeader } from './styles/HomeScreen.styled';
 
 const GRID_LIMIT = 4;
+const PRODUCTS_SAMPLE = 12;
 
 export default function HomeScreen() {
-  const { products, isLoading, error, refetch } = useCatalog();
+  const { products, isLoading, error, refetch } = useCatalog({ limit: PRODUCTS_SAMPLE });
 
   const featured = products.filter((product) => product.isFeatured).slice(0, GRID_LIMIT);
   const recent = products
@@ -33,7 +36,10 @@ export default function HomeScreen() {
 
         {featured.length > 0 && (
           <Section>
-            <SectionTitle>{TEXTS.landing.featured.title}</SectionTitle>
+            <SectionHeader>
+              <SectionTitle>{TEXTS.landing.featured.title}</SectionTitle>
+              <Link to={RoutesEnum.PRODUCTS}>{TEXTS.landing.featured.link}</Link>
+            </SectionHeader>
             <ProductGrid products={featured} />
           </Section>
         )}

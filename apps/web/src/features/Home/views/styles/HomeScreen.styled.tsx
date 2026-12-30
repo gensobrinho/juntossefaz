@@ -59,3 +59,12 @@ export const Section = styled.section({
   gap: 28,
   [MOBILE]: { gap: 20 },
 });
+
+export const SectionHeader = styled.div(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'baseline',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: '8px 24px',
+  a: { padding: '8px 0', color: theme.colors.default.accent, fontWeight: 600, textUnderlineOffset: 4 },
+}));

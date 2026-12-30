@@ -3,6 +3,8 @@ import DemoFormScreen from '@/src/features/Demo/views/DemoFormScreen';
 import DemoScreen from '@/src/features/Demo/views/DemoScreen';
 import Home from '@features/Home/views/Home';
 import HomeScreen from '@features/Home/views/HomeScreen';
+import CatalogScreen from '@features/Products/views/CatalogScreen';
+import ProductScreen from '@features/Products/views/ProductScreen';
 import UserCreateScreen from '@/src/features/User/views/UserCreateScreen';
 import UserScreen from '@/src/features/User/views/UserScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -27,6 +29,8 @@ export function AppRouter() {
         <Routes>
           <Route element={<StoreLayout />}>
             <Route path={RoutesEnum.HOME} element={<HomeScreen />} />
+            <Route path={RoutesEnum.PRODUCTS} element={<CatalogScreen />} />
+            <Route path={RoutesEnum.PRODUCT} element={<ProductScreen />} />
             <Route path="*" element={<NotFoundScreen />} />
           </Route>
           <Route path={RoutesEnum.LOGIN} element={<LoginScreen />} />
