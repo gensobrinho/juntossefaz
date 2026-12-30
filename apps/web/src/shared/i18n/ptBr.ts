@@ -59,6 +59,7 @@ const PT_BR = {
     searchLabel: 'Buscar itens',
     searchPlaceholder: 'Buscar por título...',
     searchAriaLabel: 'Buscar itens de exemplo',
+    searchIconLabel: 'Buscar',
     emptyList: 'Nenhum item de exemplo cadastrado',
     deleteDialog: {
       title: 'Excluir item',

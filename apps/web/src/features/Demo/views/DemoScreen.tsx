@@ -1,5 +1,5 @@
 import { type KeyboardEvent } from 'react';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import { Button, InputWithIcon, Spinner } from '@shared/components';
 import TEXTS from '@shared/i18n';
@@ -49,6 +49,8 @@ export default function DemoScreen() {
       <DemoToolbar>
         <InputWithIcon
           label={TEXTS.demo.searchLabel}
+          icon={<FiSearch aria-hidden="true" />}
+          iconAriaLabel={TEXTS.demo.searchIconLabel}
           placeholder={TEXTS.demo.searchPlaceholder}
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
