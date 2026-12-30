@@ -1,4 +1,30 @@
 const PT_BR = {
+  errorState: {
+    title: 'Não foi possível carregar',
+    description: 'Confira sua conexão e tente de novo.',
+    retry: 'Tentar de novo',
+  },
+  notFound: {
+    title: 'Página não encontrada',
+    description: 'O endereço mudou ou não existe.',
+    action: 'Voltar ao início',
+  },
+  store: {
+    brand: 'Juntossefaz',
+    skipToContent: 'Ir para o conteúdo',
+    footer: {
+      note: 'Projeto de demonstração. Nenhuma compra feita aqui é real.',
+      admin: 'Área do administrador',
+    },
+  },
+  landing: {
+    home: {
+      title: 'Uma loja para achar de tudo um pouco',
+      description: 'Compre sem criar conta e pague com Pix ou cartão.',
+    },
+    featured: { title: 'Escolhas da loja' },
+    recent: { title: 'Chegaram há pouco' },
+  },
   input: {
     showPassword: 'Mostrar senha',
     hidePassword: 'Ocultar senha',
