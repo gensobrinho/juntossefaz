@@ -47,6 +47,16 @@ export const Price = styled.p(({ theme }) => ({
   fontVariantNumeric: 'tabular-nums',
 }));
 
+export const BuyRow = styled.div({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 12,
+  width: '100%',
+  marginTop: 8,
+  '& > button': { flex: '1 1 200px', maxWidth: 320, minHeight: 48, fontSize: 16 },
+  [MOBILE]: { '& > button': { maxWidth: 'none' } },
+});
+
 export const Description = styled.section(({ theme }) => ({
   marginTop: 24,
   color: theme.colors.default.primaryText,

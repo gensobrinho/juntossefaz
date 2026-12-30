@@ -49,7 +49,8 @@ export const Brand = styled(Link)(({ theme }) => ({
 export const Nav = styled.nav({
   display: 'flex',
   gap: 8,
-  [MOBILE]: { marginLeft: 'auto' },
+  marginRight: 'auto',
+  [MOBILE]: { marginLeft: 'auto', marginRight: 0 },
 });
 
 export const NavItem = styled(NavLink)(({ theme }) => ({
@@ -62,7 +63,37 @@ export const NavItem = styled(NavLink)(({ theme }) => ({
   '&:hover': { backgroundColor: theme.colors.default.disabledBg },
   '&.active': { color: theme.colors.default.accent },
   '&:focus-visible': { outline: `2px solid ${theme.colors.default.focus}` },
-  [MOBILE]: { padding: '10px 6px' },
+  [MOBILE]: { padding: '10px 6px', '&[data-optional="true"]': { display: 'none' } },
+}));
+
+export const CartButton = styled.button(({ theme }) => ({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 10,
+  minHeight: 44,
+  padding: '8px 14px',
+  border: `1px solid ${theme.colors.default.border}`,
+  borderRadius: 8,
+  backgroundColor: theme.colors.default.surface,
+  color: theme.colors.default.primaryText,
+  fontSize: 15,
+  fontWeight: 600,
+  cursor: 'pointer',
+  '&:hover': { backgroundColor: theme.colors.default.disabledBg },
+  '&:focus-visible': { outline: `2px solid ${theme.colors.default.focus}`, outlineOffset: 2 },
+  [MOBILE]: { padding: '8px 10px', 'span[data-label]': { display: 'none' } },
+}));
+
+export const CartCount = styled.span(({ theme }) => ({
+  minWidth: 22,
+  padding: '1px 6px',
+  boxSizing: 'border-box',
+  borderRadius: 999,
+  backgroundColor: theme.colors.default.accent,
+  color: theme.colors.default.onAccent,
+  fontSize: 13,
+  textAlign: 'center',
+  fontVariantNumeric: 'tabular-nums',
 }));
 
 export const Main = styled.main({ flex: 1, '&:focus': { outline: 'none' } });

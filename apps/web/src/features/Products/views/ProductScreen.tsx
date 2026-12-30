@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Badge, Breadcrumb, ButtonLink, Spinner, StatusMessage } from '@shared/components';
+import { Badge, Breadcrumb, Button, ButtonLink, QuantityStepper, Spinner, StatusMessage } from '@shared/components';
 import TEXTS from '@shared/i18n';
+import { useCart } from '@features/Cart/hooks/useCart';
 import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
 import { Container, SectionTitle } from '../../../shared/styles/layout';
 import { formatCurrency } from '../../../shared/utils/format';
@@ -10,6 +12,7 @@ import type { TProduct } from '../types/TProduct';
 import ProductGallery from './ProductGallery';
 import ProductGrid from './ProductGrid';
 import {
+  BuyRow,
   Description,
   Details,
   Price,
@@ -34,8 +37,15 @@ function StockBadge({ stock }: { stock: number }) {
 }
 
 function ProductDetails({ product }: { product: TProduct }) {
+  const [quantity, setQuantity] = useState(1);
+  const { addProduct, openCart } = useCart();
   const { products } = useCatalog({ category: product.category, limit: RELATED_LIMIT + 1 });
   const related = products.filter((item) => item.id !== product.id).slice(0, RELATED_LIMIT);
+
+  const handleAdd = () => {
+    addProduct(product, quantity);
+    openCart();
+  };
 
   return (
     <>
@@ -46,6 +56,17 @@ function ProductDetails({ product }: { product: TProduct }) {
           <Summary>{product.summary}</Summary>
           <Price>{formatCurrency(product.priceInCents)}</Price>
           <StockBadge stock={product.stock} />
+          {product.stock > 0 && (
+            <BuyRow>
+              <QuantityStepper
+                value={quantity}
+                max={product.stock}
+                itemName={product.name}
+                onChange={setQuantity}
+              />
+              <Button onClick={handleAdd}>{TEXTS.product.addToCart}</Button>
+            </BuyRow>
+          )}
           <Description>
             <h2>{TEXTS.product.description}</h2>
             <p>{product.description}</p>

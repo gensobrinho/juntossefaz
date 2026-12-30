@@ -19,6 +19,8 @@ export { default as InputWithIcon } from './InputWithIcon/InputWithIcon';
 export type { InputWithIconProps } from './InputWithIcon/InputWithIcon';
 export { default as Pagination } from './Pagination/Pagination';
 export type { PaginationProps } from './Pagination/Pagination';
+export { default as QuantityStepper } from './QuantityStepper/QuantityStepper';
+export type { QuantityStepperProps } from './QuantityStepper/QuantityStepper';
 export { default as Select } from './Select/Select';
 export type { SelectOption, SelectProps } from './Select/Select';
 export { default as Sidebar } from './Sidebar/Sidebar';
