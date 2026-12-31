@@ -11,6 +11,9 @@ import { AuthController } from './features/auth/auth.controller.js';
 import { UserRepository } from './features/users/user.repository.js';
 import { UserService } from './features/users/user.service.js';
 import { UserController } from './features/users/user.controller.js';
+import { DashboardRepository } from './features/dashboard/dashboard.repository.js';
+import { DashboardService } from './features/dashboard/dashboard.service.js';
+import { DashboardController } from './features/dashboard/dashboard.controller.js';
 import { DemoRepository } from './features/demo/demo.repository.js';
 import { DemoService } from './features/demo/demo.service.js';
 import { DemoController } from './features/demo/demo.controller.js';
@@ -39,6 +42,7 @@ export function createContainer() {
   const imageRepository = new ImageRepository(prisma);
   const productRepository = new ProductRepository(prisma);
   const orderRepository = new OrderRepository(prisma);
+  const dashboardRepository = new DashboardRepository(prisma);
 
   const authService = new AuthService(authRepository, hashAdapter, jwtAdapter);
   const userService = new UserService(userRepository, hashAdapter);
@@ -52,6 +56,7 @@ export function createContainer() {
     env.isPaymentSimulatorEnabled,
   );
   const orderService = new OrderService(orderRepository, imageService, paymentService);
+  const dashboardService = new DashboardService(dashboardRepository);
 
   const authController = new AuthController(authService);
   const userController = new UserController(userService);
@@ -59,6 +64,7 @@ export function createContainer() {
   const productController = new ProductController(productService);
   const orderController = new OrderController(orderService);
   const paymentController = new PaymentController(paymentService);
+  const dashboardController = new DashboardController(dashboardService);
 
   return {
     prisma,
@@ -74,5 +80,6 @@ export function createContainer() {
     orderRepository,
     orderController,
     paymentController,
+    dashboardController,
   };
 }

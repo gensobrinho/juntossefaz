@@ -107,6 +107,9 @@ const PT_BR = {
     },
     simulatorDisabled: 'O simulador de pagamento está desligado.',
   },
+  dashboard: {
+    validation: { period: 'Período deve ser 7 ou 30 dias' },
+  },
   demo: {
     notFound: 'Item de exemplo não encontrado',
     authorNotFound: 'Autor não encontrado',
