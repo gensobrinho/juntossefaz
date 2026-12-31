@@ -1,6 +1,7 @@
 import { env } from './config/env.js';
 import {
   BcryptHashAdapter,
+  BrevoEmailAdapter,
   JuntoSeFazPaymentAdapter,
   JwtAdapter,
   createPrismaClient,
@@ -19,6 +20,7 @@ import { DemoService } from './features/demo/demo.service.js';
 import { DemoController } from './features/demo/demo.controller.js';
 import { ImageRepository } from './features/images/image.repository.js';
 import { ImageService } from './features/images/image.service.js';
+import { NotificationService } from './features/notifications/notification.service.js';
 import { OrderRepository } from './features/orders/order.repository.js';
 import { OrderService } from './features/orders/order.service.js';
 import { OrderController } from './features/orders/order.controller.js';
@@ -36,6 +38,9 @@ export function createContainer() {
   const jwtAdapter = new JwtAdapter(env.jwtSecret, env.jwtExpiresIn);
   const paymentAdapter = new JuntoSeFazPaymentAdapter(env.juntoSeFaz);
 
+  const isEmailEnabled = Boolean(env.brevo.apiKey && env.brevo.senderEmail);
+  const emailAdapter = isEmailEnabled ? new BrevoEmailAdapter(env.brevo) : null;
+
   const authRepository = new AuthRepository(prisma);
   const userRepository = new UserRepository(prisma);
   const demoRepository = new DemoRepository(prisma);
@@ -49,13 +54,20 @@ export function createContainer() {
   const demoService = new DemoService(demoRepository);
   const imageService = new ImageService(imageRepository, env.apiUrl);
   const productService = new ProductService(productRepository, imageService);
+  const notificationService = new NotificationService(emailAdapter, env.webUrl);
   const paymentService = new PaymentService(
     orderRepository,
     paymentAdapter,
     imageService,
+    notificationService,
     env.isPaymentSimulatorEnabled,
   );
-  const orderService = new OrderService(orderRepository, imageService, paymentService);
+  const orderService = new OrderService(
+    orderRepository,
+    imageService,
+    paymentService,
+    notificationService,
+  );
   const dashboardService = new DashboardService(dashboardRepository);
 
   const authController = new AuthController(authService);
@@ -76,6 +88,7 @@ export function createContainer() {
     imageService,
     productController,
     paymentAdapter,
+    isEmailEnabled,
     paymentService,
     orderRepository,
     orderController,

@@ -6,6 +6,7 @@ import { AppError } from '../../utils/AppError.js';
 import { buildPaginatedResult, paginationSkip, type PaginatedResult } from '../../utils/pagination.js';
 import { normalizeText } from '../../utils/text.js';
 import type { ImageService } from '../images/image.service.js';
+import type { NotificationService } from '../notifications/notification.service.js';
 import type { PaymentService } from '../payments/payment.service.js';
 import type { ProductImage } from '../products/product.model.js';
 import type {
@@ -30,6 +31,7 @@ export class OrderService {
     private readonly orderRepository: OrderRepository,
     private readonly imageService: ImageService,
     private readonly paymentService: PaymentService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   getShippingInCents(): number {
@@ -95,6 +97,9 @@ export class OrderService {
         event: { status, message, author: 'admin' },
       };
     });
+    if (status === 'shipped') {
+      void this.notificationService.sendOrderShipped(updated);
+    }
     return this.toDto(updated);
   }
 

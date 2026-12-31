@@ -3,6 +3,7 @@ import type { Product } from '@prisma/client';
 import type { ImageService } from '../../../images/image.service.js';
 import { PRODUCT_ENTITY } from '../../../products/__tests__/mocks/product-test-data.mock.js';
 import { createOrderSchema, idempotencyKeySchema } from '../../order.model.js';
+import { createNotificationServiceMock } from '../../../notifications/__tests__/mocks/notification-service.mock.js';
 import { createPaymentAdapterMock, GATEWAY_ERROR } from '../../../payments/__tests__/mocks/payment-adapter.mock.js';
 import { PaymentService } from '../../../payments/payment.service.js';
 import { OrderService } from '../../order.service.js';
@@ -14,8 +15,21 @@ const imageService = { toPublicUrl: (path: string) => path } as ImageService;
 function createService(order = createOrderEntity(), products: Product[] = [PRODUCT_ENTITY]) {
   const mocks = createOrderRepositoryMock(order, products);
   const adapter = createPaymentAdapterMock();
-  const paymentService = new PaymentService(mocks.repository, adapter, imageService, true);
-  return { ...mocks, adapter, service: new OrderService(mocks.repository, imageService, paymentService) };
+  const notifications = createNotificationServiceMock();
+  const paymentService = new PaymentService(
+    mocks.repository,
+    adapter,
+    imageService,
+    notifications,
+    true,
+  );
+  const service = new OrderService(
+    mocks.repository,
+    imageService,
+    paymentService,
+    notifications,
+  );
+  return { ...mocks, adapter, notifications, service };
 }
 
 const PAYLOAD = { message: 'Mensagem', carrier: 'Correios', trackingCode: 'AB1' };
@@ -86,6 +100,16 @@ describe('OrderService', () => {
       statusCode: 409,
       id: 'invalid_transition',
     });
+  });
+
+  it('should tell the customer only when the order is shipped', async () => {
+    const preparing = createService(createOrderEntity('paid', 'approved'));
+    await preparing.service.updateStatus('order-1', { ...PAYLOAD, status: 'preparing' });
+    expect(preparing.notifications.sendOrderShipped).not.toHaveBeenCalled();
+
+    const shipped = createService(createOrderEntity('preparing', 'approved'));
+    await shipped.service.updateStatus('order-1', { ...PAYLOAD, status: 'shipped' });
+    expect(shipped.notifications.sendOrderShipped).toHaveBeenCalledTimes(1);
   });
 
   it('should save the tracking data when shipping', async () => {

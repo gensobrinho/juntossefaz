@@ -9,6 +9,9 @@ const { app, container } = createApp();
 
 const server = app.listen(env.port, '0.0.0.0', () => {
   console.log(`API running at http://localhost:${env.port}`);
+  if (!container.isEmailEnabled) {
+    console.log(TEXTS.emails.log.disabled);
+  }
 });
 
 const expirationTimer = setInterval(async () => {

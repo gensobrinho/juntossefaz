@@ -8,6 +8,7 @@ import TEXTS from '../../i18n/index.js';
 import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 import { AppError } from '../../utils/AppError.js';
 import type { ImageService } from '../images/image.service.js';
+import type { NotificationService } from '../notifications/notification.service.js';
 import { toOrderDto } from '../orders/order.mapper.js';
 import type { OrderChange, OrderDetails, OrderRepository } from '../orders/order.repository.js';
 import { closeOrder, getCurrentPayment, isOverdue, requireOrder } from '../orders/order.rules.js';
@@ -31,6 +32,7 @@ export class PaymentService {
     private readonly orderRepository: OrderRepository,
     private readonly paymentAdapter: PaymentAdapter,
     private readonly imageService: ImageService,
+    private readonly notificationService: NotificationService,
     private readonly isSimulated: boolean,
   ) {}
 
@@ -81,7 +83,7 @@ export class PaymentService {
     }
 
     const { id } = await this.findByToken(token);
-    const updated = await this.orderRepository.change(id, async (order) => {
+    const updated = await this.changePaymentStatus(id, async (order) => {
       const payment = this.requireOpenPayment(order, ['pending']);
       if (!payment.gatewayId) {
         throw this.createClosedError();
@@ -107,7 +109,7 @@ export class PaymentService {
       throw new AppError(404, ErrorIdEnum.paymentNotFound, TEXTS.payments.notFound);
     }
 
-    await this.orderRepository.change(found.id, (order) => {
+    await this.changePaymentStatus(found.id, async (order) => {
       const payment = order.payments.find(({ gatewayId }) => gatewayId === event.paymentId)!;
       if (payment.amountInCents !== event.amountInCents) {
         throw new AppError(422, ErrorIdEnum.amountMismatch, TEXTS.payments.amountMismatch);
@@ -155,6 +157,22 @@ export class PaymentService {
 
     void this.expireAtGateway(expired);
     return expired.length;
+  }
+
+  private async changePaymentStatus(
+    orderId: string,
+    decide: (order: OrderDetails) => Promise<OrderChange | null>,
+  ): Promise<OrderDetails> {
+    let isNowPaid = false;
+    const updated = await this.orderRepository.change(orderId, async (order) => {
+      const change = await decide(order);
+      isNowPaid = change?.order?.status === 'paid';
+      return change;
+    });
+    if (isNowPaid) {
+      void this.notificationService.sendOrderPaid(updated);
+    }
+    return updated;
   }
 
   private async expireAtGateway(payments: Payment[]): Promise<void> {

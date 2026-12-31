@@ -42,6 +42,17 @@ export interface PaymentAdapter {
   readWebhook(rawBody: Buffer, signature: string | undefined): GatewayWebhookEvent;
 }
 
+export type EmailMessage = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+};
+
+export interface EmailAdapter {
+  send(message: EmailMessage): Promise<void>;
+}
+
 export interface IJwtAdapter {
   sign(payload: JwtPayload): string;
   verify(token: string): JwtPayload;

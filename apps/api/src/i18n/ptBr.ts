@@ -107,6 +107,31 @@ const PT_BR = {
     },
     simulatorDisabled: 'O simulador de pagamento está desligado.',
   },
+  emails: {
+    brand: 'Juntossefaz',
+    subject: (title: string, orderNumber: number) => `Pedido #${orderNumber}: ${title}`,
+    paid: {
+      title: 'Pagamento aprovado',
+      description: 'Recebemos seu pagamento e vamos preparar o envio.',
+    },
+    shipped: {
+      title: 'Pedido enviado',
+      description: 'A transportadora já está com seu pedido.',
+    },
+    details: {
+      order: 'Pedido',
+      total: 'Total',
+      carrier: 'Transportadora',
+      trackingCode: 'Código de rastreio',
+    },
+    action: 'Acompanhar pedido',
+    footer: 'Projeto de demonstração. Nenhuma compra feita na loja é real.',
+    log: {
+      disabled: 'E-mails desligados: defina BREVO_API_KEY e BREVO_SENDER_EMAIL para enviar.',
+      failed: (orderNumber: number) => `Falha ao enviar o e-mail do pedido #${orderNumber}:`,
+      rejected: (status: number, reason: string) => `resposta HTTP ${status} do Brevo: ${reason}`,
+    },
+  },
   dashboard: {
     validation: { period: 'Período deve ser 7 ou 30 dias' },
   },
