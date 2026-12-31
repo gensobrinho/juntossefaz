@@ -9,6 +9,7 @@ import { createPaymentAdapterMock, GATEWAY_ERROR } from '../mocks/payment-adapte
 const imageService = { toPublicUrl: (path: string) => path } as ImageService;
 const CLOSED = { statusCode: 409, id: 'payment_closed' };
 const BODY = Buffer.from('{}');
+const HEADERS = { 'x-assinatura': 'assinatura' };
 
 function createService(order = createOrderEntity(), isSimulated = true) {
   const mocks = createOrderRepositoryMock(order);
@@ -133,6 +134,19 @@ describe('PaymentService', () => {
     expect(changes).toHaveLength(2);
   });
 
+  it('should leave the approval to the webhook when the customer says it is paid', async () => {
+    const { service, repository, adapter } = createService(createOrderEntity(), false);
+    await service.confirmPayment('token-1');
+    expect(adapter.requestConfirmation).toHaveBeenCalledWith({
+      paymentId: 'gateway-1',
+      amountInCents: 3990,
+    });
+    expect(repository.change).not.toHaveBeenCalled();
+
+    adapter.requestConfirmation.mockRejectedValue(GATEWAY_ERROR);
+    await expect(service.confirmPayment('token-1')).rejects.toBe(GATEWAY_ERROR);
+  });
+
   it.each([
     ['cancelled', createOrderEntity('cancelled', 'cancelled')],
     ['already approved', createOrderEntity('paid', 'approved')],
@@ -142,7 +156,9 @@ describe('PaymentService', () => {
   ])('should not approve a payment that is %s', async (_case, order) => {
     const { service, changes, adapter } = createService(order);
     await expect(service.simulateOutcome('token-1', 'approved')).rejects.toMatchObject(CLOSED);
+    await expect(service.confirmPayment('token-1')).rejects.toMatchObject(CLOSED);
     expect(adapter.runAction).not.toHaveBeenCalled();
+    expect(adapter.requestConfirmation).not.toHaveBeenCalled();
     expect(changes).toEqual([]);
   });
 
@@ -176,8 +192,8 @@ describe('PaymentService', () => {
     it('should approve the order and remember the event', async () => {
       const { service, changes, adapter, repository } = createService();
       adapter.readWebhook.mockReturnValue(EVENT);
-      await service.receiveWebhook(BODY, 'assinatura');
-      expect(adapter.readWebhook).toHaveBeenCalledWith(BODY, 'assinatura');
+      await service.receiveWebhook(BODY, HEADERS);
+      expect(adapter.readWebhook).toHaveBeenCalledWith(BODY, HEADERS);
       expect(changes[0]).toMatchObject({ order: { status: 'paid' } });
       expect(repository.saveWebhookEvent).toHaveBeenCalledWith({
         id: 'evt-1',
@@ -190,14 +206,14 @@ describe('PaymentService', () => {
       const { service, repository, adapter } = createService();
       adapter.readWebhook.mockReturnValue(EVENT);
       repository.hasWebhookEvent.mockResolvedValue(true);
-      await service.receiveWebhook(BODY, 'assinatura');
+      await service.receiveWebhook(BODY, HEADERS);
       expect(repository.change).not.toHaveBeenCalled();
     });
 
     it('should refuse a different amount without remembering the event', async () => {
       const { service, changes, repository, adapter } = createService();
       adapter.readWebhook.mockReturnValue({ ...EVENT, amountInCents: 1 });
-      await expect(service.receiveWebhook(BODY, 'x')).rejects.toMatchObject({ id: 'amount_mismatch' });
+      await expect(service.receiveWebhook(BODY, HEADERS)).rejects.toMatchObject({ id: 'amount_mismatch' });
       expect(changes).toEqual([]);
       expect(repository.saveWebhookEvent).not.toHaveBeenCalled();
     });
@@ -207,7 +223,7 @@ describe('PaymentService', () => {
         createOrderEntity('cancelled', 'expired'),
       );
       adapter.readWebhook.mockReturnValue(EVENT);
-      await service.receiveWebhook(BODY, 'x');
+      await service.receiveWebhook(BODY, HEADERS);
       expect(notifications.sendOrderPaid).not.toHaveBeenCalled();
       expect(adapter.runAction).toHaveBeenCalledWith('gateway-1', 'refund');
       expect(changes[0]).toMatchObject({ payment: { status: 'refunded' }, event: { status: 'cancelled' } });
@@ -219,7 +235,7 @@ describe('PaymentService', () => {
       order.payments.push({ ...order.payments[0], id: 'payment-2', attempt: 2, status: 'pending', gatewayId: 'gateway-2' });
       const { service, changes, adapter } = createService(order);
       adapter.readWebhook.mockReturnValue(EVENT);
-      await service.receiveWebhook(BODY, 'x');
+      await service.receiveWebhook(BODY, HEADERS);
       expect(changes[0]).toMatchObject({ paymentId: 'payment-1', payment: { status: 'refunded' } });
     });
 
@@ -230,7 +246,7 @@ describe('PaymentService', () => {
           createOrderEntity('paid', 'approved'),
         );
         adapter.readWebhook.mockReturnValue({ ...EVENT, status });
-        await service.receiveWebhook(BODY, 'x');
+        await service.receiveWebhook(BODY, HEADERS);
         expect(notifications.sendOrderPaid).not.toHaveBeenCalled();
         expect(changes).toEqual([null]);
         expect(adapter.runAction).not.toHaveBeenCalled();
@@ -241,7 +257,7 @@ describe('PaymentService', () => {
       const { service, repository, adapter } = createService();
       adapter.readWebhook.mockReturnValue(EVENT);
       repository.findByGatewayId.mockResolvedValue(null);
-      await expect(service.receiveWebhook(BODY, 'x')).rejects.toMatchObject({ statusCode: 404 });
+      await expect(service.receiveWebhook(BODY, HEADERS)).rejects.toMatchObject({ statusCode: 404 });
     });
   });
 });

@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { webhookSchema } from '../../adapters/JuntoSeFazPaymentAdapter.js';
+import { webhookSchema, WEBHOOK_SIGNATURE_HEADER } from '../../adapters/JuntoSeFazPaymentAdapter.js';
 import TEXTS from '../../i18n/index.js';
 import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 import { loginSchema } from '../auth/auth.model.js';
@@ -10,7 +10,6 @@ import {
   idempotencyKeySchema,
   updateOrderStatusSchema,
 } from '../orders/order.model.js';
-import { WEBHOOK_SIGNATURE_HEADER } from '../payments/payment.controller.js';
 import { simulateOutcomeSchema } from '../payments/payment.model.js';
 import {
   createProductSchema,
@@ -133,6 +132,15 @@ export const operations: Operation[] = [
     errors: { 404: [orderNotFound], 409: [paymentClosed], 502: [gatewayUnavailable] },
   },
   {
+    method: 'post', path: '/orders/{token}/confirm', tag: tags.checkout, text: texts.confirmPayment,
+    success: 200, response: 'PaymentOrder',
+    errors: {
+      404: [orderNotFound],
+      409: [paymentClosed],
+      502: [gatewayUnavailable],
+    },
+  },
+  {
     method: 'post', path: '/orders/{token}/simulate', tag: tags.checkout, text: texts.simulate,
     body: { schema: simulateOutcomeSchema, example: { outcome: 'approved' } },
     success: 200, response: 'PaymentOrder',
@@ -143,7 +151,7 @@ export const operations: Operation[] = [
     },
   },
   {
-    method: 'post', path: '/webhooks/juntosefaz', tag: tags.webhooks, text: texts.webhook,
+    method: 'post', path: '/webhooks/payments', tag: tags.webhooks, text: texts.webhook,
     header: {
       name: WEBHOOK_SIGNATURE_HEADER,
       description: params.signature,

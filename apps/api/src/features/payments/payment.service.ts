@@ -1,3 +1,4 @@
+import type { IncomingHttpHeaders } from 'node:http';
 import type { OrderEventAuthor, Payment, PaymentStatus } from '@prisma/client';
 import type {
   GatewayPaymentAction,
@@ -77,6 +78,15 @@ export class PaymentService {
     return this.toDto(updated);
   }
 
+  async confirmPayment(token: string): Promise<PaymentOrderDto> {
+    const { payment, gatewayId } = this.requireChargedPayment(await this.findByToken(token));
+    await this.paymentAdapter.requestConfirmation({
+      paymentId: gatewayId,
+      amountInCents: payment.amountInCents,
+    });
+    return this.getPaymentOrder(token);
+  }
+
   async simulateOutcome(token: string, outcome: SimulatedOutcome): Promise<PaymentOrderDto> {
     if (!this.isSimulated) {
       throw new AppError(404, ErrorIdEnum.simulatorDisabled, TEXTS.payments.simulatorDisabled);
@@ -84,21 +94,15 @@ export class PaymentService {
 
     const { id } = await this.findByToken(token);
     const updated = await this.changePaymentStatus(id, async (order) => {
-      const payment = this.requireOpenPayment(order, ['pending']);
-      if (!payment.gatewayId) {
-        throw this.createClosedError();
-      }
-      const status = await this.paymentAdapter.runAction(
-        payment.gatewayId,
-        SIMULATED_ACTIONS[outcome],
-      );
+      const { payment, gatewayId } = this.requireChargedPayment(order);
+      const status = await this.paymentAdapter.runAction(gatewayId, SIMULATED_ACTIONS[outcome]);
       return getStatusChange(order, payment, status);
     });
     return this.toDto(updated);
   }
 
-  async receiveWebhook(rawBody: Buffer, signature: string | undefined): Promise<void> {
-    const event = this.paymentAdapter.readWebhook(rawBody, signature);
+  async receiveWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): Promise<void> {
+    const event = this.paymentAdapter.readWebhook(rawBody, headers);
     if (await this.orderRepository.hasWebhookEvent(event.id)) {
       return;
     }
@@ -245,6 +249,14 @@ export class PaymentService {
       throw this.createClosedError();
     }
     return payment;
+  }
+
+  private requireChargedPayment(order: OrderDetails): { payment: Payment; gatewayId: string } {
+    const payment = this.requireOpenPayment(order, ['pending']);
+    if (!payment.gatewayId) {
+      throw this.createClosedError();
+    }
+    return { payment, gatewayId: payment.gatewayId };
   }
 
   private createClosedError(): AppError {

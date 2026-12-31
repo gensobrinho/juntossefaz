@@ -36,7 +36,10 @@ export function createContainer() {
   const prisma = createPrismaClient();
   const hashAdapter = new BcryptHashAdapter(env.bcryptSaltRounds);
   const jwtAdapter = new JwtAdapter(env.jwtSecret, env.jwtExpiresIn);
-  const paymentAdapter = new JuntoSeFazPaymentAdapter(env.juntoSeFaz);
+  const paymentAdapter = new JuntoSeFazPaymentAdapter({
+    ...env.juntoSeFaz,
+    webhookUrl: `${env.apiUrl}/webhooks/payments`,
+  });
 
   const isEmailEnabled = Boolean(env.brevo.apiKey && env.brevo.senderEmail);
   const emailAdapter = isEmailEnabled ? new BrevoEmailAdapter(env.brevo) : null;

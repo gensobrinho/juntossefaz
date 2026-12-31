@@ -6,7 +6,7 @@ export function createWebhookRouter(controller: PaymentController): Router {
   const router = Router();
 
   router.use(express.raw({ type: 'application/json', limit: '32kb' }));
-  router.post('/juntosefaz', asyncHandler((req) => controller.receiveWebhook(req)));
+  router.post('/payments', asyncHandler((req) => controller.receiveWebhook(req)));
 
   return router;
 }

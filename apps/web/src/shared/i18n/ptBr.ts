@@ -162,7 +162,6 @@ const PT_BR = {
       pixTitle: 'Pague com Pix para confirmar',
       cardTitle: 'Conclua o pagamento com cartão',
       pixDescription: 'Leia o QR Code ou copie o código no aplicativo do seu banco.',
-      cardDescription: 'Este é um ambiente de testes e nada é cobrado.',
       expiresIn: 'Tempo para pagar',
       codeLabel: 'Código Pix',
       copy: 'Copiar código',

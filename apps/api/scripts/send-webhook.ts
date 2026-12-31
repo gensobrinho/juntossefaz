@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { env } from '../src/config/env.js';
 import { createContainer } from '../src/container.js';
-import { WEBHOOK_SIGNATURE_HEADER } from '../src/features/payments/payment.controller.js';
+import type { GatewayPaymentStatus } from '../src/adapters/types.js';
 import TEXTS from '../src/i18n/index.js';
 
 const { webhookScript: texts } = TEXTS.payments;
@@ -15,26 +13,14 @@ async function main() {
       where: { order: { number: Number(orderNumber) || 0 }, gatewayId: { not: null } },
       orderBy: { attempt: 'desc' },
     });
-    if (!payment) {
+    if (!payment?.gatewayId) {
       throw new Error(texts.paymentNotFound);
     }
 
-    const body = JSON.stringify({
-      id: `evt_${randomUUID()}`,
-      data: {
-        id: payment.gatewayId,
-        status,
-        amount: payment.amountInCents / 100,
-        currency: 'BRL',
-      },
-    });
-    const response = await fetch(`http://127.0.0.1:${env.port}/webhooks/juntosefaz`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        [WEBHOOK_SIGNATURE_HEADER]: paymentAdapter.signWebhook(body),
-      },
-      body,
+    const response = await paymentAdapter.sendWebhook({
+      paymentId: payment.gatewayId,
+      status: status as GatewayPaymentStatus,
+      amountInCents: payment.amountInCents,
     });
     console.log(texts.result(response.status), await response.text());
   } finally {

@@ -1,9 +1,11 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import type { IncomingHttpHeaders } from 'node:http';
 import { z } from 'zod';
 import TEXTS from '../i18n/index.js';
 import { ErrorIdEnum } from '../types/ErrorIdEnum.js';
 import { AppError } from '../utils/AppError.js';
 import type {
+  GatewayConfirmationInput,
   GatewayPayment,
   GatewayPaymentAction,
   GatewayPaymentInput,
@@ -11,6 +13,8 @@ import type {
   GatewayWebhookEvent,
   PaymentAdapter,
 } from './types.js';
+
+export const WEBHOOK_SIGNATURE_HEADER = 'JuntoSeFaz-Signature';
 
 const REQUEST_TIMEOUT_IN_MS = 5_000;
 const SIGNATURE_TOLERANCE_IN_SECONDS = 5 * 60;
@@ -40,6 +44,7 @@ type JuntoSeFazConfig = {
   apiUrl: string;
   token: string;
   webhookSecret: string;
+  webhookUrl: string;
 };
 
 export class JuntoSeFazPaymentAdapter implements PaymentAdapter {
@@ -63,7 +68,43 @@ export class JuntoSeFazPaymentAdapter implements PaymentAdapter {
     return payment.status;
   }
 
-  readWebhook(rawBody: Buffer, signature: string | undefined): GatewayWebhookEvent {
+  async requestConfirmation({ paymentId, amountInCents }: GatewayConfirmationInput): Promise<void> {
+    const status = await this.runAction(paymentId, 'approve');
+    const response = await this.sendWebhook({ paymentId, amountInCents, status });
+    if (!response.ok) {
+      throw this.createError(TEXTS.payments.log.webhookRefused(response.status));
+    }
+  }
+
+  /** JuntoSeFaz does not notify anyone, so the notice it should send leaves from here. */
+  async sendWebhook(event: Omit<GatewayWebhookEvent, 'id'>): Promise<Response> {
+    const body = JSON.stringify({
+      id: `evt_${randomUUID()}`,
+      data: {
+        id: event.paymentId,
+        status: event.status,
+        amount: event.amountInCents / 100,
+        currency: 'BRL',
+      },
+    });
+    try {
+      return await fetch(this.config.webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          [WEBHOOK_SIGNATURE_HEADER]: this.signWebhook(body),
+        },
+        body,
+        redirect: 'error',
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_IN_MS),
+      });
+    } catch (error) {
+      throw this.createError(String(error));
+    }
+  }
+
+  readWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): GatewayWebhookEvent {
+    const signature = headers[WEBHOOK_SIGNATURE_HEADER.toLowerCase()];
     if (!this.isValidSignature(rawBody, signature)) {
       throw new AppError(401, ErrorIdEnum.invalidSignature, TEXTS.payments.invalidSignature);
     }
@@ -92,8 +133,8 @@ export class JuntoSeFazPaymentAdapter implements PaymentAdapter {
     return `t=${timestamp},v1=${hash}`;
   }
 
-  private isValidSignature(rawBody: Buffer, signature = ''): boolean {
-    const match = SIGNATURE_PATTERN.exec(signature);
+  private isValidSignature(rawBody: Buffer, signature: string | string[] | undefined): boolean {
+    const match = SIGNATURE_PATTERN.exec(String(signature));
     if (!this.config.webhookSecret || !match) {
       return false;
     }

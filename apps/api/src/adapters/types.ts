@@ -1,3 +1,5 @@
+import type { IncomingHttpHeaders } from 'node:http';
+
 export interface IHashAdapter {
   hash(plain: string): Promise<string>;
   compare(plain: string, hashed: string): Promise<boolean>;
@@ -29,6 +31,11 @@ export type GatewayPaymentInput = {
   method: 'pix' | 'credit_card';
 };
 
+export type GatewayConfirmationInput = {
+  paymentId: string;
+  amountInCents: number;
+};
+
 export type GatewayWebhookEvent = {
   id: string;
   paymentId: string;
@@ -39,7 +46,9 @@ export type GatewayWebhookEvent = {
 export interface PaymentAdapter {
   createPayment(input: GatewayPaymentInput): Promise<GatewayPayment>;
   runAction(paymentId: string, action: GatewayPaymentAction): Promise<GatewayPaymentStatus>;
-  readWebhook(rawBody: Buffer, signature: string | undefined): GatewayWebhookEvent;
+  /** The result arrives through the webhook, never in the return. */
+  requestConfirmation(input: GatewayConfirmationInput): Promise<void>;
+  readWebhook(rawBody: Buffer, headers: IncomingHttpHeaders): GatewayWebhookEvent;
 }
 
 export type EmailMessage = {

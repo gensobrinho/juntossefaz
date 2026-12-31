@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { JuntoSeFazPaymentAdapter } from '../../../../adapters/JuntoSeFazPaymentAdapter.js';
+import { JuntoSeFazPaymentAdapter, WEBHOOK_SIGNATURE_HEADER } from '../../../../adapters/JuntoSeFazPaymentAdapter.js';
 
-const CONFIG = { apiUrl: 'https://gateway.test/v1', token: 'token-de-teste', webhookSecret: 'segredo' };
+const CONFIG = {
+  apiUrl: 'https://gateway.test/v1',
+  token: 'token-de-teste',
+  webhookSecret: 'segredo',
+  webhookUrl: 'https://loja.test/webhooks/payments',
+};
+const signed = (signature?: string) => ({ [WEBHOOK_SIGNATURE_HEADER.toLowerCase()]: signature });
 const UNAVAILABLE = { statusCode: 502, id: 'gateway_unavailable' };
 const INVALID_SIGNATURE = { statusCode: 401, id: 'invalid_signature' };
 
@@ -70,6 +76,33 @@ describe('JuntoSeFazPaymentAdapter', () => {
     expect(request).not.toHaveBeenCalled();
   });
 
+  it('should confirm by sending a signed notice with the status of the gateway', async () => {
+    request.mockResolvedValueOnce(Response.json({ id: 'p1', status: 'approved' }));
+    request.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await adapter.requestConfirmation({ paymentId: 'p1', amountInCents: 20980 });
+
+    const [url, options] = request.mock.calls[1];
+    expect(url).toBe(CONFIG.webhookUrl);
+    expect(JSON.stringify(options)).not.toContain(CONFIG.token);
+    const signature = new Headers(options?.headers).get(WEBHOOK_SIGNATURE_HEADER) ?? undefined;
+    expect(adapter.readWebhook(Buffer.from(options?.body as string), signed(signature))).toMatchObject({
+      paymentId: 'p1',
+      status: 'approved',
+      amountInCents: 20980,
+    });
+  });
+
+  it('should fail when the notice is refused or the gateway does not answer', async () => {
+    request.mockResolvedValueOnce(Response.json({ id: 'p1', status: 'approved' }));
+    request.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    const input = { paymentId: 'p1', amountInCents: 20980 };
+    await expect(adapter.requestConfirmation(input)).rejects.toMatchObject(UNAVAILABLE);
+
+    request.mockResolvedValueOnce(new Response(null, { status: 500 }));
+    await expect(adapter.requestConfirmation(input)).rejects.toMatchObject(UNAVAILABLE);
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
   describe('webhook', () => {
     const body = Buffer.from(
       JSON.stringify({ id: 'evt-1', data: { id: 'p1', status: 'approved', amount: 209.8, currency: 'BRL' } }),
@@ -77,7 +110,7 @@ describe('JuntoSeFazPaymentAdapter', () => {
     const now = () => Math.floor(Date.now() / 1000);
 
     it('should read an event with a valid signature', () => {
-      expect(adapter.readWebhook(body, adapter.signWebhook(body))).toEqual({
+      expect(adapter.readWebhook(body, signed(adapter.signWebhook(body)))).toEqual({
         id: 'evt-1',
         paymentId: 'p1',
         status: 'approved',
@@ -93,13 +126,13 @@ describe('JuntoSeFazPaymentAdapter', () => {
       ['is from another body', () => adapter.signWebhook('{}')],
       ['uses another secret', () => new JuntoSeFazPaymentAdapter({ ...CONFIG, webhookSecret: 'x' }).signWebhook(body)],
     ])('should refuse an event when the signature %s', (_case, sign) => {
-      expect(readError(() => adapter.readWebhook(body, sign()))).toMatchObject(INVALID_SIGNATURE);
+      expect(readError(() => adapter.readWebhook(body, signed(sign())))).toMatchObject(INVALID_SIGNATURE);
     });
 
     it('should refuse every event when there is no secret', () => {
       const withoutSecret = new JuntoSeFazPaymentAdapter({ ...CONFIG, webhookSecret: '' });
       const signature = withoutSecret.signWebhook(body);
-      expect(readError(() => withoutSecret.readWebhook(body, signature))).toMatchObject(INVALID_SIGNATURE);
+      expect(readError(() => withoutSecret.readWebhook(body, signed(signature)))).toMatchObject(INVALID_SIGNATURE);
     });
   });
 });

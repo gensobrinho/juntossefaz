@@ -13,6 +13,7 @@ export function createOrderRouter(
   router.get('/:token', asyncHandler((req) => paymentController.getPaymentOrder(req)));
   router.post('/:token/payments', asyncHandler((req) => paymentController.retryPayment(req)));
   router.post('/:token/cancel', asyncHandler((req) => paymentController.cancelPayment(req)));
+  router.post('/:token/confirm', asyncHandler((req) => paymentController.confirmPayment(req)));
   router.post('/:token/simulate', asyncHandler((req) => paymentController.simulateOutcome(req)));
 
   return router;

@@ -95,9 +95,10 @@ const PT_BR = {
     invalidSignature: 'Assinatura do aviso inválida ou vencida.',
     amountMismatch: 'O valor do aviso é diferente do valor cobrado.',
     log: {
-      gatewayFailed: 'Falha no gateway JuntoSeFaz:',
+      gatewayFailed: 'Falha no gateway de pagamento:',
       tokenMissing: 'JUNTOSEFAZ_TOKEN não definido',
       httpStatus: (status: number) => `resposta HTTP ${status}`,
+      webhookRefused: (status: number) => `o webhook respondeu HTTP ${status}`,
       unexpectedPayment: 'a resposta é de outro pagamento',
       unexpectedStatus: (status: string) => `situação inesperada: ${status}`,
     },
@@ -191,6 +192,11 @@ const PT_BR = {
       cancelPayment: {
         summary: 'Cancelar a compra antes de pagar',
         description: 'Cancela a cobrança no gateway e devolve os produtos ao estoque.',
+      },
+      confirmPayment: {
+        summary: 'Confirmar o pagamento',
+        description:
+          'Usada pelo botão "Já paguei". Pede a confirmação ao gateway, e o pedido só muda quando o aviso assinado chega em `/webhooks/payments`. A JuntoSeFaz é um ambiente de testes e aprova sem conferir se houve pagamento.',
       },
       simulate: {
         summary: 'Simular a resposta do pagamento',

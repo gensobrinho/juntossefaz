@@ -21,6 +21,7 @@ export function createPaymentAdapterMock() {
       pixCode: 'PIX',
     })),
     runAction: jest.fn<PaymentAdapter['runAction']>(async (_id, action) => RESULTS[action]),
+    requestConfirmation: jest.fn<PaymentAdapter['requestConfirmation']>(async () => undefined),
     readWebhook: jest.fn<PaymentAdapter['readWebhook']>(),
   };
 }
