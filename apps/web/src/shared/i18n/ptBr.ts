@@ -237,10 +237,17 @@ const PT_BR = {
     delete: 'Excluir',
     confirm: 'Confirmar',
   },
+  admin: {
+    nav: { dashboard: 'Visão geral' },
+    viewStore: 'Ver loja',
+  },
+  dashboard: {
+    title: 'Visão geral',
+    welcome: (name: string) => `Olá, ${name}.`,
+  },
   sidebar: {
     brand: 'Juntossefaz',
     navigation: 'Navegação principal',
-    demo: 'Demo',
     usuarios: 'Usuários',
   },
   home: {
@@ -332,11 +339,13 @@ const PT_BR = {
       sessionUnavailable: 'Não foi possível acessar o armazenamento da sessão. Verifique as configurações do navegador.',
       unknown: 'Não foi possível concluir a operação. Tente novamente.',
       default: 'Erro ao efetuar login',
+      logout: 'Não foi possível sair',
     },
-    login: 'Acesse sua conta',
+    login: 'Área do administrador',
     username: 'Usuário',
     password: 'Senha',
     access: 'Acessar',
+    backToStore: 'Voltar para a loja',
     usernamePlaceholder: 'Digite seu usuário',
     passwordPlaceholder: 'Digite sua senha',
     userNotFound: 'Usuário não encontrado',

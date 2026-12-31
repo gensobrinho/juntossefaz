@@ -1,7 +1,7 @@
+import type { ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import TEXTS from '@shared/i18n';
-import { BrandLink, NavItem, NavList, SidebarRoot } from './Sidebar.styled';
-import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
+import { BrandLink, NavItem, NavList, SidebarFooter, SidebarRoot } from './Sidebar.styled';
 
 export interface SidebarNavItem {
   to: string;
@@ -12,13 +12,15 @@ export interface SidebarNavItem {
 
 export interface SidebarProps {
   items: SidebarNavItem[];
+  brandTo: string;
+  footer?: ReactNode;
 }
 
-export default function Sidebar({ items }: SidebarProps) {
+export default function Sidebar({ items, brandTo, footer }: SidebarProps) {
   return (
-    <SidebarRoot aria-label={TEXTS.sidebar.navigation}>
-      <BrandLink to={RoutesEnum.ADMIN}>{TEXTS.sidebar.brand}</BrandLink>
-      <NavList>
+    <SidebarRoot>
+      <BrandLink to={brandTo}>{TEXTS.sidebar.brand}</BrandLink>
+      <NavList aria-label={TEXTS.sidebar.navigation}>
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavItem key={to} to={to} end={end}>
             <Icon aria-hidden="true" />
@@ -26,6 +28,7 @@ export default function Sidebar({ items }: SidebarProps) {
           </NavItem>
         ))}
       </NavList>
+      {footer && <SidebarFooter>{footer}</SidebarFooter>}
     </SidebarRoot>
   );
 }

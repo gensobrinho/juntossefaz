@@ -112,23 +112,23 @@ describe('Login', () => {
   });
 
   describe('Navigation', () => {
-    it('should redirect an authenticated user to the home screen', () => {
+    it('should redirect an authenticated user to the dashboard', () => {
       mockUseAuthState.mockReturnValue({
         user: AUTH_TEST_USER, isHydrated: true, setSession: mockSetSession,
       });
 
       renderWithProviders(
         <Routes>
-          <Route path="/login" element={<LoginScreen />} />
-          <Route path="/admin" element={<h1>{TEXTS.home.title}</h1>} />
+          <Route path="/admin/login" element={<LoginScreen />} />
+          <Route path="/admin" element={<h1>{TEXTS.dashboard.title}</h1>} />
         </Routes>,
-        { initialEntries: ['/login'] },
+        { initialEntries: ['/admin/login'] },
       );
 
-      const homeTitle = screen.queryByRole('heading', { name: TEXTS.home.title });
+      const dashboardTitle = screen.queryByRole('heading', { name: TEXTS.dashboard.title });
       const loginTitle = screen.queryByRole('heading', { name: TEXTS.auth.login });
       
-      expect(homeTitle).toBeInTheDocument();
+      expect(dashboardTitle).toBeInTheDocument();
       expect(loginTitle).not.toBeInTheDocument();
     });
   });

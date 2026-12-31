@@ -50,3 +50,22 @@ export const PanelTitle = styled.h2(({ theme }) => ({
   fontWeight: 700,
   lineHeight: 1.25,
 }));
+
+export const MutedText = styled.p(({ theme }) => ({
+  margin: 0,
+  color: theme.colors.default.secondaryText,
+  fontSize: 14,
+  lineHeight: 1.55,
+}));
+
+export const AdminPage = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 24,
+  boxSizing: 'border-box',
+  width: '100%',
+  maxWidth: 1240,
+  margin: '0 auto',
+  padding: 32,
+  [MOBILE]: { padding: 20 },
+});

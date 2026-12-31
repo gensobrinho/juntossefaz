@@ -4,6 +4,7 @@ export enum RoutesEnum {
   PRODUCT = '/produtos/:slug',
   CHECKOUT = '/checkout',
   PAYMENT = '/pagamento/:token',
+  LOGIN = '/admin/login',
   ADMIN = '/admin',
   DEMO = '/demo',
   DEMO_CREATE = '/demo/novo',
@@ -11,5 +12,4 @@ export enum RoutesEnum {
   USERS = '/usuarios',
   USER_CREATE = '/usuarios/novo',
   USER_EDIT = '/usuarios/:id/editar',
-  LOGIN = '/login',
 }
