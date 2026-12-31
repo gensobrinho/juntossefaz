@@ -153,7 +153,11 @@ const PT_BR = {
         description:
           'Confere preço e estoque, reserva os produtos por 30 minutos e pede a cobrança ao gateway. Se o gateway não responder, o pedido é criado com `payment.isReady` igual a `false`.',
       },
-      getPaymentOrder: { summary: 'Consultar o pedido e o pagamento' },
+      getPaymentOrder: {
+        summary: 'Acompanhar o pedido e o pagamento',
+        description:
+          'Rota pública: quem tem o link vê o pedido. Por isso, a resposta não traz nome, contato, CPF nem o endereço completo.',
+      },
       retryPayment: {
         summary: 'Gerar uma nova cobrança',
         description:

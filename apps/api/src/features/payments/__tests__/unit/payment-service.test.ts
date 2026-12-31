@@ -32,7 +32,34 @@ describe('PaymentService', () => {
   });
 
   it('should not expose customer data in the public link', async () => {
-    const order = await createService().service.getPaymentOrder('token-1');
+    const entity = createOrderEntity('shipped', 'approved');
+    entity.events = [
+      {
+        id: 'event-1',
+        orderId: 'order-1',
+        status: 'shipped',
+        message: 'Enviado.',
+        author: 'admin',
+        createdAt: new Date('2026-01-02T00:00:00.000Z'),
+      },
+    ];
+    const order = await createService(entity).service.getPaymentOrder('token-1');
+    expect(order.delivery).toEqual({
+      district: 'Centro',
+      city: 'São Paulo',
+      state: 'SP',
+      carrier: '',
+      trackingCode: '',
+    });
+    expect(order.history).toEqual([
+      {
+        id: 'event-1',
+        status: 'shipped',
+        message: 'Enviado.',
+        createdAt: '2026-01-02T00:00:00.000Z',
+      },
+    ]);
+    expect(JSON.stringify(order)).not.toMatch(/Ana Exemplo|ana@exemplo|11900000000|Rua Central|01001000/);
     expect(order).not.toHaveProperty('customer');
     expect(order).not.toHaveProperty('address');
     expect(JSON.stringify(order)).not.toContain('11144477735');

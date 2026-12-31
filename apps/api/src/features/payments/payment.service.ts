@@ -234,16 +234,32 @@ export class PaymentService {
   }
 
   private toDto(order: OrderDetails): PaymentOrderDto {
-    const { number, items, subtotalInCents, shippingInCents, totalInCents, status, payment } =
-      toOrderDto(order, this.imageService);
+    const { address, carrier, trackingCode, history, ...dto } = toOrderDto(
+      order,
+      this.imageService,
+    );
     return {
-      number,
-      items,
-      subtotalInCents,
-      shippingInCents,
-      totalInCents,
-      status,
-      payment,
+      number: dto.number,
+      items: dto.items,
+      subtotalInCents: dto.subtotalInCents,
+      shippingInCents: dto.shippingInCents,
+      totalInCents: dto.totalInCents,
+      status: dto.status,
+      payment: dto.payment,
+      createdAt: dto.createdAt,
+      delivery: {
+        district: address.district,
+        city: address.city,
+        state: address.state,
+        carrier,
+        trackingCode,
+      },
+      history: history.map(({ id, status, message, createdAt }) => ({
+        id,
+        status,
+        message,
+        createdAt,
+      })),
       isSimulated: this.isSimulated,
     };
   }

@@ -48,6 +48,14 @@ const Payment = z.object({
   paidAt: dateTime.nullable(),
 }) satisfies z.ZodType<OrderDto['payment']>;
 
+const OrderEvent = z.object({
+  id: z.string(),
+  status: z.enum(OrderStatus),
+  message: z.string(),
+  author: z.enum(OrderEventAuthor),
+  createdAt: dateTime,
+});
+
 const Order = z.object({
   id: z.string(),
   number: count,
@@ -83,15 +91,7 @@ const Order = z.object({
   payment: Payment,
   carrier: z.string(),
   trackingCode: z.string(),
-  history: z.array(
-    z.object({
-      id: z.string(),
-      status: z.enum(OrderStatus),
-      message: z.string(),
-      author: z.enum(OrderEventAuthor),
-      createdAt: dateTime,
-    }),
-  ),
+  history: z.array(OrderEvent),
   createdAt: dateTime,
 }) satisfies z.ZodType<OrderDto>;
 
@@ -103,7 +103,18 @@ const PaymentOrder = Order.pick({
   totalInCents: true,
   status: true,
   payment: true,
-}).extend({ isSimulated: z.boolean() }) satisfies z.ZodType<PaymentOrderDto>;
+  createdAt: true,
+}).extend({
+  delivery: z.object({
+    district: z.string(),
+    city: z.string(),
+    state: createOrderSchema.shape.address.shape.state,
+    carrier: z.string(),
+    trackingCode: z.string(),
+  }),
+  history: z.array(OrderEvent.omit({ author: true })),
+  isSimulated: z.boolean(),
+}) satisfies z.ZodType<PaymentOrderDto>;
 
 const Dashboard = z.object({
   revenueInCents: cents,
