@@ -55,6 +55,7 @@ export default function PaymentScreen() {
   }
 
   const { payment } = order;
+  const confirmActions = payment.method === 'pix' ? ['confirm'] : ['approved', 'declined'];
   const isPending = payment.status === 'pending';
   const isDeclined = payment.status === 'declined';
   const isOpen = isPending || isDeclined;
@@ -95,9 +96,10 @@ export default function PaymentScreen() {
       return (
         <PaymentPending
           payment={payment}
-          isConfirming={pendingAction === 'approved'}
+          isConfirming={confirmActions.includes(pendingAction ?? '')}
           isDisabled={Boolean(pendingAction)}
-          onConfirm={order.isSimulated ? () => runAction('approved') : undefined}
+          isCardEnabled={order.isSimulated}
+          onConfirm={runAction}
         />
       );
     }
@@ -140,7 +142,7 @@ export default function PaymentScreen() {
               </Actions>
             )}
             {isPending && payment.isReady && order.isSimulated && (
-              <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />
+              <PaymentSimulator method={payment.method} pendingAction={pendingAction} onSelect={runAction} />
             )}
           </PaymentColumn>
 
