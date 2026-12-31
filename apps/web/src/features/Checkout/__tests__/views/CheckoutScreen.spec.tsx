@@ -3,6 +3,8 @@ import { fireEvent, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { vanillaStore } from '../../../../shared/store';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../mocks/checkout-services.mock';
+import '../../../Payment/mocks/payment-services.mock';
 import cartManager from '../../../Cart/services';
 import { orderMockStore } from '../../../Orders/mocks/order-responses.mock';
 import { productMockStore } from '../../../Products/mocks/product-responses.mock';

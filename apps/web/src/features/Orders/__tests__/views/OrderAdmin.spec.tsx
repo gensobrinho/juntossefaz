@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import TEXTS from '@shared/i18n';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
 import { productMockStore } from '../../../Products/mocks/product-responses.mock';
+import '../../mocks/order-services.mock';
 import { orderMockStore } from '../../mocks/order-responses.mock';
 import type { TOrder, TOrderStatus } from '../../types/TOrder';
 import OrderDetailsScreen from '../../views/OrderDetailsScreen';

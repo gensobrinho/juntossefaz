@@ -31,6 +31,14 @@ export const PRODUCT_API = {
   },
 } as const;
 
+export const ORDER_API = {
+  ENTRY_POINTS: {
+    SHIPPING: '/shipping',
+    ORDERS: '/orders',
+    ADMIN_ORDERS: '/admin/orders',
+  },
+} as const;
+
 export const DEMO_API = {
   ENTRY_POINTS: {
     GET_ITEMS: '/demo',

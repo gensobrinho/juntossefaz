@@ -1,12 +1,22 @@
-import { mockCreateOrder, mockGetShipping } from '../mocks/checkout-responses.mock';
-import type { ICheckoutRepository, TCreateOrderPayload } from '../types/ICheckoutRepository';
+import { ORDER_API, type DemoApi } from '@shared/api';
+import type { ICheckoutRepository, TCreatedOrder, TCreateOrderPayload } from '../types/ICheckoutRepository';
+
+const { ENTRY_POINTS } = ORDER_API;
+const CREATE_TIMEOUT_MS = 20_000;
 
 export class CheckoutRepository implements ICheckoutRepository {
-  getShippingInCents() {
-    return mockGetShipping();
+  constructor(private readonly api: DemoApi) {}
+
+  async getShippingInCents() {
+    const response = await this.api.get<{ shippingInCents: number }>(ENTRY_POINTS.SHIPPING);
+    return response.data.shippingInCents;
   }
 
-  createOrder(payload: TCreateOrderPayload) {
-    return mockCreateOrder(payload);
+  async createOrder({ idempotencyKey, ...order }: TCreateOrderPayload) {
+    const response = await this.api.post<TCreatedOrder>(ENTRY_POINTS.ORDERS, order, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+      timeout: CREATE_TIMEOUT_MS,
+    });
+    return response.data;
   }
 }

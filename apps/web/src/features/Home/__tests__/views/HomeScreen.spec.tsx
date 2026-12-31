@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react';
+import '@features/Checkout/mocks/checkout-services.mock';
 import '@features/Products/mocks/product-services.mock';
 import productManager from '@features/Products/services';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
