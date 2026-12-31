@@ -44,6 +44,7 @@ const PT_BR = {
     faq: {
       title: 'Dúvidas frequentes',
       items: [
+        ['Como acompanho meu pedido?', 'Pela página do pedido, que abre depois do pagamento. Guarde o link para voltar a ela.'],
         ['Preciso criar uma conta?', 'Não. Pedimos só os dados necessários para o pagamento e a entrega.'],
         ['Quanto tempo tenho para pagar o Pix?', 'O código vale por 30 minutos. Depois disso o pedido é cancelado e os produtos voltam para o estoque.'],
         ['E se o cartão for recusado?', 'O pedido continua aberto até o prazo acabar, e você pode tentar de novo.'],
@@ -156,6 +157,7 @@ const PT_BR = {
     notFound: 'Pedido não encontrado',
     notFoundHint: 'Confira se o link está completo.',
     notFoundAction: 'Ver produtos',
+    trackOrder: 'Acompanhar pedido',
     pending: {
       pixTitle: 'Pague com Pix para confirmar',
       cardTitle: 'Conclua o pagamento com cartão',
@@ -324,6 +326,37 @@ const PT_BR = {
       notFound: 'Produto não encontrado.',
     },
   },
+  orderTracking: {
+    titles: {
+      awaiting_payment: 'Falta pagar para confirmar',
+      paid: 'Pedido confirmado',
+      preparing: 'Estamos preparando seu pedido',
+      shipped: 'Seu pedido está a caminho',
+      completed: 'Pedido entregue',
+      cancelled: 'Pedido cancelado',
+    },
+    descriptions: {
+      awaiting_payment: 'Os produtos ficam reservados até o prazo de pagamento acabar.',
+      paid: 'Recebemos seu pagamento. O próximo passo é a preparação.',
+      preparing: 'Estamos separando os produtos para o envio.',
+      shipped: 'A transportadora já está com seu pedido.',
+      completed: 'Obrigado por comprar com a gente.',
+      cancelled: 'Este pedido foi encerrado.',
+    },
+    steps: {
+      label: 'Etapas do pedido',
+      paid: 'Pago',
+      preparing: 'Em preparação',
+      shipped: 'Enviado',
+      completed: 'Entregue',
+    },
+    pay: 'Ir para o pagamento',
+    destination: 'Destino',
+    copyLink: 'Copiar link do pedido',
+    linkCopied: 'Link copiado',
+    linkCopyFailed: 'Não foi possível copiar. Copie o endereço da página no navegador.',
+    linkHint: 'Guarde este link para voltar aqui. Quem tiver o link também vê esta página.',
+  },
   adminOrders: {
     title: 'Pedidos',
     details: 'Detalhes do pedido',
@@ -364,7 +397,7 @@ const PT_BR = {
     author: { system: 'Sistema', admin: 'Administrador' },
     nextStep: 'Próxima etapa',
     message: 'Mensagem no histórico',
-    messageHint: 'Opcional. Sem texto, usamos a mensagem padrão da etapa.',
+    messageHint: 'O cliente vê esta mensagem na página do pedido. Sem texto, usamos a mensagem padrão da etapa.',
     actions: {
       preparing: 'Iniciar preparação',
       shipped: 'Marcar como enviado',

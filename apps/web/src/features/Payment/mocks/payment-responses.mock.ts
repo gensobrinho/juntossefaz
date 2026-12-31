@@ -15,6 +15,15 @@ const toPaymentOrder = (order: TOrder): TPaymentOrder => ({
   totalInCents: order.totalInCents,
   status: order.status,
   payment: order.payment,
+  createdAt: order.createdAt,
+  delivery: {
+    district: order.address.district,
+    city: order.address.city,
+    state: order.address.state,
+    carrier: order.carrier,
+    trackingCode: order.trackingCode,
+  },
+  history: order.history.map(({ id, status, message, createdAt }) => ({ id, status, message, createdAt })),
   isSimulated: true,
 });
 

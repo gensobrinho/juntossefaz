@@ -48,6 +48,7 @@ describe('PaymentScreen', () => {
     expect(await findStatus(texts.approved.title)).toBeTruthy();
     const order = orderMockStore.read().find((item) => item.trackingToken === trackingToken);
     expect(order?.status).toBe('paid');
+    expect(screen.getByRole('link', { name: texts.trackOrder }).getAttribute('href')).toBe(`/pedido/${trackingToken}`);
   });
 
   it('should let the customer try again after a declined payment', async () => {

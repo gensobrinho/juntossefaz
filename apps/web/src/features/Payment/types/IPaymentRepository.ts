@@ -1,9 +1,20 @@
-import type { TOrder } from '../../Orders/types/TOrder';
+import type { TAddress, TOrder, TOrderEvent } from '../../Orders/types/TOrder';
 
 export type TPaymentOrder = Pick<
   TOrder,
-  'number' | 'items' | 'subtotalInCents' | 'shippingInCents' | 'totalInCents' | 'status' | 'payment'
-> & { isSimulated: boolean };
+  | 'number'
+  | 'items'
+  | 'subtotalInCents'
+  | 'shippingInCents'
+  | 'totalInCents'
+  | 'status'
+  | 'payment'
+  | 'createdAt'
+> & {
+  delivery: Pick<TAddress, 'district' | 'city' | 'state'> & Pick<TOrder, 'carrier' | 'trackingCode'>;
+  history: Array<Omit<TOrderEvent, 'author'>>;
+  isSimulated: boolean;
+};
 
 export type TSimulatedOutcome = 'approved' | 'declined' | 'expired';
 

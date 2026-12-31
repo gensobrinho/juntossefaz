@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { generatePath, useParams } from 'react-router-dom';
 import { Button, ButtonLink, Dialog, Spinner, StatusMessage } from '@shared/components';
 import TEXTS from '@shared/i18n';
 import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
@@ -64,7 +64,10 @@ export default function PaymentScreen() {
             {texts.declined.action}
           </Button>
         ) : (
-          <ButtonLink to={RoutesEnum.PRODUCTS}>{texts[status].action}</ButtonLink>
+          <>
+            <ButtonLink to={generatePath(RoutesEnum.ORDER, { token })}>{texts.trackOrder}</ButtonLink>
+            <ButtonLink variant="secondary" to={RoutesEnum.PRODUCTS}>{texts[status].action}</ButtonLink>
+          </>
         )}
       </Actions>
     </>

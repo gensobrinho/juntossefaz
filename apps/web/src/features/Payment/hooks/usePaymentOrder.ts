@@ -1,17 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
+import type { TOrderStatus } from '@features/Orders/types/TOrder';
 import { getApiErrorStatus } from '../../../shared/api/apiError';
 import paymentManager from '../services';
 import { PaymentQueryEnum } from '../types/PaymentQueryEnum';
 
-const POLLING_INTERVAL_MS = 4000;
+const PAYMENT_POLLING_INTERVAL_MS = 4_000;
+const DELIVERY_POLLING_INTERVAL_MS = 30_000;
+
+function getPollingInterval(status?: TOrderStatus): number | false {
+  if (!status || status === 'completed' || status === 'cancelled') {
+    return false;
+  }
+  return status === 'awaiting_payment' ? PAYMENT_POLLING_INTERVAL_MS : DELIVERY_POLLING_INTERVAL_MS;
+}
 
 export function usePaymentOrder(token: string) {
   const query = useQuery({
     queryKey: [PaymentQueryEnum.getPaymentOrder, token],
     queryFn: () => paymentManager.getPaymentOrder(token),
     retry: false,
-    refetchInterval: ({ state }) =>
-      (state.data?.status === 'awaiting_payment' ? POLLING_INTERVAL_MS : false),
+    refetchInterval: ({ state }) => getPollingInterval(state.data?.status),
   });
 
   return {
