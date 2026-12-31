@@ -16,7 +16,6 @@ const PT_BR = {
     notFound: 'Usuário não encontrado',
     usernameTaken: 'Username já está em uso',
     invalidCurrentPassword: 'Senha atual inválida',
-    hasDemoItems: 'Não é possível excluir usuário com itens de exemplo vinculados',
     validation: {
       username: 'Username é obrigatório',
       name: 'Nome é obrigatório',
@@ -243,14 +242,6 @@ const PT_BR = {
       getUser: { summary: 'Ver um usuário' },
       updateUser: { summary: 'Alterar um usuário' },
       deleteUser: { summary: 'Excluir um usuário' },
-    },
-  },
-  demo: {
-    notFound: 'Item de exemplo não encontrado',
-    authorNotFound: 'Autor não encontrado',
-    validation: {
-      title: 'Título é obrigatório',
-      description: 'Descrição é obrigatória',
     },
   },
   env: {

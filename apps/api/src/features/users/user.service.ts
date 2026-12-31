@@ -111,14 +111,6 @@ export class UserService {
       throw new AppError(404, ErrorIdEnum.userNotFound, TEXTS.users.notFound);
     }
 
-    try {
-      await this.userRepository.delete(id);
-    } catch {
-      throw new AppError(
-        400,
-        ErrorIdEnum.userHasDemoItems,
-        TEXTS.users.hasDemoItems,
-      );
-    }
+    await this.userRepository.delete(id);
   }
 }

@@ -45,15 +45,6 @@ export const DASHBOARD_API = {
   },
 } as const;
 
-export const DEMO_API = {
-  ENTRY_POINTS: {
-    GET_ITEMS: '/demo',
-    CREATE_ITEM: '/demo',
-    UPDATE_ITEM: '/demo',
-    DELETE_ITEM: '/demo',
-  },
-} as const;
-
 export const USER_API = {
   ENTRY_POINTS: {
     GET_USERS: '/users',

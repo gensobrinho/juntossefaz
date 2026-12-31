@@ -1,4 +1,4 @@
-import { ORDER_API, type DemoApi } from '@shared/api';
+import { ORDER_API, type AppApi } from '@shared/api';
 import type { TPaginated } from '../../../shared/types/TPaginated';
 import type { IOrderRepository, TGetOrdersParams, TUpdateOrderStatusPayload } from '../types/IOrderRepository';
 import type { TOrder } from '../types/TOrder';
@@ -6,7 +6,7 @@ import type { TOrder } from '../types/TOrder';
 const { ENTRY_POINTS } = ORDER_API;
 
 export class OrderRepository implements IOrderRepository {
-  constructor(private readonly api: DemoApi) {}
+  constructor(private readonly api: AppApi) {}
 
   async getOrders(params: TGetOrdersParams) {
     const response = await this.api.get<TPaginated<TOrder>>(ENTRY_POINTS.ADMIN_ORDERS, { params });

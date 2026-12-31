@@ -467,39 +467,7 @@ const PT_BR = {
     },
   },
   placeholders: {
-    demoTitle: 'Feature Demo',
     usersTitle: 'Usuários',
-  },
-  demo: {
-    listTitle: 'Feature Demo',
-    createTitle: 'Novo item de exemplo',
-    editTitle: 'Editar item de exemplo',
-    detailsTitle: 'Detalhes do item',
-    closeDetails: 'Fechar detalhes',
-    newItem: 'Novo item',
-    searchLabel: 'Buscar itens',
-    searchPlaceholder: 'Buscar por título...',
-    searchAriaLabel: 'Buscar itens de exemplo',
-    searchIconLabel: 'Buscar',
-    emptyList: 'Nenhum item de exemplo cadastrado',
-    deleteDialog: {
-      title: 'Excluir item',
-      description: 'Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.',
-    },
-    fields: {
-      title: 'Título',
-      description: 'Descrição',
-      author: 'Autor',
-      updatedAt: 'Atualizado em',
-    },
-    placeholders: {
-      title: 'Digite um título genérico',
-      description: 'Descreva o propósito deste registro de exemplo',
-    },
-    errors: {
-      saveFailed: 'Não foi possível salvar o item.',
-      deleteFailed: 'Não foi possível excluir o item.',
-    },
   },
   users: {
     createTitle: 'Cadastro de Usuário',

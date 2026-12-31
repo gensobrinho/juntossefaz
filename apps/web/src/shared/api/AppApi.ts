@@ -2,7 +2,7 @@ import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import BaseApiInstance from './BaseApiInstance';
 import { EXAMPLE_API } from './apiUtils';
 
-class DemoApi extends BaseApiInstance {
+class AppApi extends BaseApiInstance {
   constructor() {
     super(EXAMPLE_API.DEFAULT_REQUEST_CONFIG);
   }
@@ -28,4 +28,4 @@ class DemoApi extends BaseApiInstance {
   }
 }
 
-export default DemoApi;
+export default AppApi;

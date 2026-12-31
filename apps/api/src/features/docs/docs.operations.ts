@@ -269,6 +269,6 @@ export const operations: Operation[] = [
   {
     method: 'delete', path: '/users/{id}', tag: tags.users, text: texts.deleteUser,
     isPrivate: true, success: 204,
-    errors: { 400: [ErrorIdEnum.userHasDemoItems], 404: [userNotFound] },
+    errors: { 404: [userNotFound] },
   },
 ];

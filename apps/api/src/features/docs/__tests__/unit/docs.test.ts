@@ -10,14 +10,7 @@ type Layer = {
   path: string;
 };
 
-const UNDOCUMENTED = [
-  ['get', '/openapi.json'],
-  ['get', '/demo'],
-  ['get', '/demo/any'],
-  ['post', '/demo'],
-  ['put', '/demo/any'],
-  ['delete', '/demo/any'],
-];
+const UNDOCUMENTED = [['get', '/openapi.json']];
 
 const getStack = (router: Partial<Router>) => (router.stack ?? []) as unknown as Layer[];
 

@@ -190,7 +190,7 @@ describe('UserService', () => {
   });
 
   describe('deleteUser', () => {
-    it('should delete the user when it exists and has no linked demo items', async () => {
+    it('should delete the user when it exists', async () => {
       mocks.userRepository.findById.mockResolvedValue(USER_ENTITY);
       mocks.userRepository.delete.mockResolvedValue(USER_ENTITY);
 
@@ -209,18 +209,6 @@ describe('UserService', () => {
         id: 'user_not_found',
       });
       expect(mocks.userRepository.delete).not.toHaveBeenCalled();
-    });
-
-    it('should throw user_has_demo_items when the repository delete fails', async () => {
-      mocks.userRepository.findById.mockResolvedValue(USER_ENTITY);
-      mocks.userRepository.delete.mockRejectedValue(new Error('foreign key'));
-
-      const deleteUser = service.deleteUser(USER_ENTITY.id);
-
-      await expect(deleteUser).rejects.toMatchObject({
-        statusCode: 400,
-        id: 'user_has_demo_items',
-      });
     });
   });
 });

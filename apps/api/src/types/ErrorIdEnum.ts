@@ -10,7 +10,6 @@ export enum ErrorIdEnum {
   userNotFound = 'user_not_found',
   usernameTaken = 'username_taken',
   invalidCurrentPassword = 'invalid_current_password',
-  userHasDemoItems = 'user_has_demo_items',
   productNotFound = 'product_not_found',
   stockChanged = 'stock_changed',
   imageNotFound = 'image_not_found',
@@ -27,6 +26,4 @@ export enum ErrorIdEnum {
   invalidSignature = 'invalid_signature',
   amountMismatch = 'amount_mismatch',
   simulatorDisabled = 'simulator_disabled',
-  demoItemNotFound = 'demo_item_not_found',
-  authorNotFound = 'author_not_found',
 }

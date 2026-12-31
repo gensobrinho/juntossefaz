@@ -15,9 +15,6 @@ import { UserController } from './features/users/user.controller.js';
 import { DashboardRepository } from './features/dashboard/dashboard.repository.js';
 import { DashboardService } from './features/dashboard/dashboard.service.js';
 import { DashboardController } from './features/dashboard/dashboard.controller.js';
-import { DemoRepository } from './features/demo/demo.repository.js';
-import { DemoService } from './features/demo/demo.service.js';
-import { DemoController } from './features/demo/demo.controller.js';
 import { ImageRepository } from './features/images/image.repository.js';
 import { ImageService } from './features/images/image.service.js';
 import { NotificationService } from './features/notifications/notification.service.js';
@@ -46,7 +43,6 @@ export function createContainer() {
 
   const authRepository = new AuthRepository(prisma);
   const userRepository = new UserRepository(prisma);
-  const demoRepository = new DemoRepository(prisma);
   const imageRepository = new ImageRepository(prisma);
   const productRepository = new ProductRepository(prisma);
   const orderRepository = new OrderRepository(prisma);
@@ -54,7 +50,6 @@ export function createContainer() {
 
   const authService = new AuthService(authRepository, hashAdapter, jwtAdapter);
   const userService = new UserService(userRepository, hashAdapter);
-  const demoService = new DemoService(demoRepository);
   const imageService = new ImageService(imageRepository, env.apiUrl);
   const productService = new ProductService(productRepository, imageService);
   const notificationService = new NotificationService(emailAdapter, env.webUrl);
@@ -75,7 +70,6 @@ export function createContainer() {
 
   const authController = new AuthController(authService);
   const userController = new UserController(userService);
-  const demoController = new DemoController(demoService);
   const productController = new ProductController(productService);
   const orderController = new OrderController(orderService);
   const paymentController = new PaymentController(paymentService);
@@ -87,7 +81,6 @@ export function createContainer() {
     jwtAdapter,
     authController,
     userController,
-    demoController,
     imageService,
     productController,
     paymentAdapter,

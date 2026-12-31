@@ -1,4 +1,4 @@
-import { PRODUCT_API, type DemoApi } from '@shared/api';
+import { PRODUCT_API, type AppApi } from '@shared/api';
 import type { TPaginated } from '../../../shared/types/TPaginated';
 import type {
   IProductRepository, TGetProductsParams, TProductPayload, TProductUpdatePayload,
@@ -9,7 +9,7 @@ const { ENTRY_POINTS } = PRODUCT_API;
 const SAVE_CONFIG = { timeout: 30_000 };
 
 export class ProductRepository implements IProductRepository {
-  constructor(private readonly api: DemoApi) {}
+  constructor(private readonly api: AppApi) {}
 
   async getCatalog(params: TGetProductsParams) {
     const response = await this.api.get<TPaginated<TProduct>>(ENTRY_POINTS.PRODUCTS, { params });

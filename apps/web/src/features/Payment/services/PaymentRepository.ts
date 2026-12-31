@@ -1,10 +1,10 @@
-import { ORDER_API, type DemoApi } from '@shared/api';
+import { ORDER_API, type AppApi } from '@shared/api';
 import type { IPaymentRepository, TPaymentOrder, TSimulatedOutcome } from '../types/IPaymentRepository';
 
 const getOrderUrl = (token: string) => `${ORDER_API.ENTRY_POINTS.ORDERS}/${encodeURIComponent(token)}`;
 
 export class PaymentRepository implements IPaymentRepository {
-  constructor(private readonly api: DemoApi) {}
+  constructor(private readonly api: AppApi) {}
 
   async getPaymentOrder(token: string) {
     const response = await this.api.get<TPaymentOrder>(getOrderUrl(token));
