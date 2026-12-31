@@ -17,9 +17,9 @@ Template de monorepo com **API** (Express + Prisma + PostgreSQL) e **Web** (Reac
 
 ```bash
 pnpm install
-pnpm db:up
-pnpm --filter @juntossefaz/api db:setup   # ou o script equivalente no package da API
-pnpm dev
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env
+pnpm dev:all
 ```
 
 Credenciais padrão após o seed da API:

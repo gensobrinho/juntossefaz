@@ -5,44 +5,37 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  const passwordHash = await bcrypt.hash('template123!', 10);
+  const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
 
-  await prisma.demoItem.deleteMany();
-  await prisma.user.deleteMany();
+  if (!username || !password) {
+    throw new Error('ADMIN_USERNAME e ADMIN_PASSWORD são obrigatórios para criar o administrador');
+  }
 
-  const demoUser = await prisma.user.create({
+  const existing = await prisma.user.findUnique({ where: { username } });
+
+  if (existing) {
+    console.log(`Administrador "${username}" já existe; nada foi alterado.`);
+    return;
+  }
+
+  const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
+
+  await prisma.user.create({
     data: {
-      username: 'demo',
-      name: 'Usuário Demo',
-      passwordHash,
+      username,
+      name: process.env.ADMIN_NAME?.trim() || 'Administrador',
+      passwordHash: await bcrypt.hash(password, saltRounds),
     },
   });
 
-  await prisma.demoItem.createMany({
-    data: [
-      {
-        title: 'Primeiro item de exemplo',
-        description: 'Substitua este conteúdo pela regra de negócio do seu domínio.',
-        authorId: demoUser.id,
-      },
-      {
-        title: 'Segundo item de exemplo',
-        description: 'Use esta feature como referência de camadas (route → service → repository).',
-        authorId: demoUser.id,
-      },
-    ],
-  });
-
-  console.log('Seed completed:', {
-    user: demoUser.username,
-    passwordHint: 'template123!',
-  });
+  console.log(`Administrador "${username}" criado.`);
 }
 
 main()
   .catch((error) => {
     console.error(error);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();
