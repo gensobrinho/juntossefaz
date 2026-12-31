@@ -1,26 +1,29 @@
 import { z } from 'zod';
+import TEXTS from '../../i18n/index.js';
+
+const { validation: texts } = TEXTS.users;
 
 export const createUserSchema = z.object({
-  username: z.string().min(1, 'Username é obrigatório'),
+  username: z.string().min(1, texts.username),
   name: z
     .string()
-    .min(1, 'Nome é obrigatório')
-    .regex(/^[A-Za-zÀ-ÿ\s]+$/, 'Nome deve conter apenas letras'),
-  password: z.string().min(1, 'Senha é obrigatória'),
+    .min(1, texts.name)
+    .regex(/^[A-Za-zÀ-ÿ\s]+$/, texts.nameLetters),
+  password: z.string().min(1, texts.password),
 });
 
 export const updateUserSchema = z.object({
-  username: z.string().min(1, 'Username é obrigatório').optional(),
+  username: z.string().min(1, texts.username).optional(),
   name: z
     .string()
-    .min(1, 'Nome é obrigatório')
-    .regex(/^[A-Za-zÀ-ÿ\s]+$/, 'Nome deve conter apenas letras'),
+    .min(1, texts.name)
+    .regex(/^[A-Za-zÀ-ÿ\s]+$/, texts.nameLetters),
   password: z.string().min(1).optional(),
 });
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Senha atual é obrigatória'),
-  newPassword: z.string().min(1, 'Nova senha é obrigatória'),
+  currentPassword: z.string().min(1, texts.currentPassword),
+  newPassword: z.string().min(1, texts.newPassword),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

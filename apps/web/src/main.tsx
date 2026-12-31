@@ -5,6 +5,7 @@ import { ToastProvider } from './shared/components';
 import { theme } from './shared/theme';
 import App from './App';
 import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import './index.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(

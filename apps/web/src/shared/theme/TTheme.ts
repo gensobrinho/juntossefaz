@@ -14,7 +14,12 @@ export type TColors = {
     accentHover: string;
     accentBorder: string;
     accentSurface: string;
+    onAccent: string;
     focus: string;
+    success: string;
+    successSurface: string;
+    warning: string;
+    warningSurface: string;
     danger: string;
     dangerSurface: string;
     disabledBg: string;
@@ -37,5 +42,6 @@ export type TColorScheme = {
   };
 
 export type TTheme = {
-    colors: TColorScheme,
+    colors: TColorScheme;
+    fonts: { heading: string };
 }

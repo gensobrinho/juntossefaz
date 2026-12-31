@@ -8,6 +8,8 @@ import {
   type PublicUser,
 } from './user.model.js';
 import type { UserService } from './user.service.js';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
 export class UserController {
   constructor(private readonly userService: UserService) {}
@@ -36,7 +38,7 @@ export class UserController {
 
   async changePassword(req: Request): Promise<ControllerResponse> {
     if (!req.user) {
-      throw new AppError(401, 'unauthorized', 'Usuário não autenticado');
+      throw new AppError(401, ErrorIdEnum.unauthorized, TEXTS.auth.unauthenticated);
     }
 
     const input = changePasswordSchema.parse(req.body);

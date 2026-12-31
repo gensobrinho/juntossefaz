@@ -1,10 +1,12 @@
 import { Spinner, BoxContent } from '@shared/components';
 import TEXTS from '@shared/i18n';
 import { usePersistSession } from './features/Auth/hooks/usePersistSession';
+import { usePersistCart } from './features/Cart/hooks/usePersistCart';
 import { AppRouter } from './_app/router/AppRouter';
 
 function App() {
   const { isLoading } = usePersistSession();
+  usePersistCart();
 
   if (isLoading) {
     return (

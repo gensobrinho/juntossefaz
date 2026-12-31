@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
-import { Button, Input } from '@shared/components';
+import { Navigate, useLocation, type Location } from 'react-router-dom';
+import { Button, ButtonLink, Input } from '@shared/components';
 import TEXTS from '@shared/i18n';
 import { useAuthState } from '../hooks/useAuthState';
 import { useLogin } from '../hooks/useLogin';
@@ -11,6 +11,7 @@ const LoginScreen = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const { user } = useAuthState();
+  const { state } = useLocation() as Location<{ from?: Location } | null>;
   const { authenticate, isLoading, reset } = useLogin();
 
   function handleSubmit(event: FormEvent) {
@@ -21,7 +22,7 @@ const LoginScreen = () => {
   }
 
   if (user) {
-    return <Navigate to={RoutesEnum.HOME} replace />;
+    return <Navigate to={state?.from ?? RoutesEnum.ADMIN} replace />;
   }
 
   return (
@@ -56,6 +57,7 @@ const LoginScreen = () => {
             {isLoading ? TEXTS.auth.accessing : TEXTS.auth.access}
           </Button>
         </LoginForm>
+        <ButtonLink variant="secondary" fullWidth to={RoutesEnum.HOME}>{TEXTS.auth.backToStore}</ButtonLink>
       </LoginCard>
     </LoginPage>
   );

@@ -1,48 +1,58 @@
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
+import { createProductSeed } from './products.seed.js';
+import TEXTS from '../src/i18n/index.js';
 
 const prisma = new PrismaClient();
 
-async function main() {
-  const passwordHash = await bcrypt.hash('template123!', 10);
+async function seedAdmin() {
+  const username = process.env.ADMIN_USERNAME?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
 
-  await prisma.demoItem.deleteMany();
-  await prisma.user.deleteMany();
+  if (!username || !password) {
+    throw new Error(TEXTS.seed.adminRequired);
+  }
 
-  const demoUser = await prisma.user.create({
+  const existing = await prisma.user.findUnique({ where: { username } });
+
+  if (existing) {
+    console.log(TEXTS.seed.adminExists(username));
+    return;
+  }
+
+  const saltRounds = Number(process.env.BCRYPT_SALT_ROUNDS) || 10;
+
+  await prisma.user.create({
     data: {
-      username: 'demo',
-      name: 'Usuário Demo',
-      passwordHash,
+      username,
+      name: process.env.ADMIN_NAME?.trim() || TEXTS.seed.adminDefaultName,
+      passwordHash: await bcrypt.hash(password, saltRounds),
     },
   });
 
-  await prisma.demoItem.createMany({
-    data: [
-      {
-        title: 'Primeiro item de exemplo',
-        description: 'Substitua este conteúdo pela regra de negócio do seu domínio.',
-        authorId: demoUser.id,
-      },
-      {
-        title: 'Segundo item de exemplo',
-        description: 'Use esta feature como referência de camadas (route → service → repository).',
-        authorId: demoUser.id,
-      },
-    ],
-  });
+  console.log(TEXTS.seed.adminCreated(username));
+}
 
-  console.log('Seed completed:', {
-    user: demoUser.username,
-    passwordHint: 'template123!',
-  });
+async function seedProducts() {
+  if ((await prisma.product.count()) > 0) {
+    console.log(TEXTS.seed.productsExist);
+    return;
+  }
+
+  const { count } = await prisma.product.createMany({ data: createProductSeed() });
+  console.log(TEXTS.seed.productsCreated(count));
+}
+
+async function main() {
+  await seedAdmin();
+  await seedProducts();
 }
 
 main()
   .catch((error) => {
     console.error(error);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();

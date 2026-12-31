@@ -1,4 +1,4 @@
-import type { PrismaClient, Role, User } from '@prisma/client';
+import type { PrismaClient, User } from '@prisma/client';
 
 export class AuthRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -16,4 +16,4 @@ export class AuthRepository {
   }
 }
 
-export type { Role, User };
+export type { User };

@@ -1,3 +1,3 @@
 export * from './apiUtils';
 
-export { default as DemoApi } from './DemoApi';
+export { default as AppApi } from './AppApi';

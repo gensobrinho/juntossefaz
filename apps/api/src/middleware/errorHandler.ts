@@ -1,6 +1,20 @@
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
+import TEXTS from '../i18n/index.js';
+import { ErrorIdEnum } from '../types/ErrorIdEnum.js';
+
+function getBodyError(error: unknown): AppError | null {
+  const type = error instanceof Error && 'type' in error ? error.type : null;
+
+  if (type === 'entity.too.large') {
+    return new AppError(413, ErrorIdEnum.payloadTooLarge, TEXTS.http.payloadTooLarge);
+  }
+  if (type === 'entity.parse.failed') {
+    return new AppError(400, ErrorIdEnum.invalidJson, TEXTS.http.invalidJson);
+  }
+  return null;
+}
 
 export function errorHandler(
   error: unknown,
@@ -23,11 +37,18 @@ export function errorHandler(
 
     res.status(400).json({
       code: '400',
-      message: 'Dados inválidos',
+      message: TEXTS.http.invalidData,
       details,
       timestamp: new Date().toISOString(),
-      id: 'validation_error',
+      id: ErrorIdEnum.validationError,
     });
+    return;
+  }
+
+  const bodyError = getBodyError(error);
+
+  if (bodyError) {
+    res.status(bodyError.statusCode).json(bodyError.toTError());
     return;
   }
 
@@ -35,8 +56,8 @@ export function errorHandler(
 
   res.status(500).json({
     code: '500',
-    message: 'Erro interno do servidor',
+    message: TEXTS.http.internalError,
     timestamp: new Date().toISOString(),
-    id: 'internal_error',
+    id: ErrorIdEnum.internalError,
   });
 }

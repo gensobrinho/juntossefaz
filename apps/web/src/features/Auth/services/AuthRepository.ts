@@ -1,12 +1,12 @@
-import { AUTH_API, DemoApi } from '@shared/api';
+import { AUTH_API, AppApi } from '@shared/api';
 import { BaseRepository } from '../../../shared/utils/BaseRepository';
 import type { IAuthRepository, LoginCredentials } from '../types/IAuthRepository';
 import type { TAuthUser } from '../types/TAuthUser';
 
 export class AuthRepository extends BaseRepository implements IAuthRepository {
-  private readonly api: DemoApi;
+  private readonly api: AppApi;
 
-  constructor(api: DemoApi) {
+  constructor(api: AppApi) {
     super();
     this.api = api;
   }

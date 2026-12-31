@@ -23,12 +23,25 @@ export const AUTH_API = {
   },
 } as const;
 
-export const DEMO_API = {
+export const PRODUCT_API = {
   ENTRY_POINTS: {
-    GET_ITEMS: '/demo',
-    CREATE_ITEM: '/demo',
-    UPDATE_ITEM: '/demo',
-    DELETE_ITEM: '/demo',
+    PRODUCTS: '/products',
+    CATEGORIES: '/categories',
+    ADMIN_PRODUCTS: '/admin/products',
+  },
+} as const;
+
+export const ORDER_API = {
+  ENTRY_POINTS: {
+    SHIPPING: '/shipping',
+    ORDERS: '/orders',
+    ADMIN_ORDERS: '/admin/orders',
+  },
+} as const;
+
+export const DASHBOARD_API = {
+  ENTRY_POINTS: {
+    ADMIN_DASHBOARD: '/admin/dashboard',
   },
 } as const;
 

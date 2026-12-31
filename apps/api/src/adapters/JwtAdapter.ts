@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { AppError } from '../utils/AppError.js';
 import type { IJwtAdapter, JwtPayload } from './types.js';
+import TEXTS from '../i18n/index.js';
+import { ErrorIdEnum } from '../types/ErrorIdEnum.js';
 
 export class JwtAdapter implements IJwtAdapter {
   constructor(
@@ -19,7 +21,7 @@ export class JwtAdapter implements IJwtAdapter {
       const decoded = jwt.verify(token, this.secret) as jwt.JwtPayload;
 
       if (typeof decoded.sub !== 'string') {
-        throw new AppError(401, 'invalid_token', 'Token inválido');
+        throw new AppError(401, ErrorIdEnum.invalidToken, TEXTS.auth.tokenInvalid);
       }
 
       return {
@@ -30,7 +32,7 @@ export class JwtAdapter implements IJwtAdapter {
         throw error;
       }
 
-      throw new AppError(401, 'invalid_token', 'Token inválido ou expirado');
+      throw new AppError(401, ErrorIdEnum.invalidToken, TEXTS.auth.tokenInvalid);
     }
   }
 }

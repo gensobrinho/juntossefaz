@@ -22,6 +22,7 @@ export const Panel = styled.div(({ theme }) => ({
   borderRadius: 16,
   backgroundColor: theme.colors.default.surface,
   border: `1px solid ${theme.colors.default.border}`,
+  '&:focus': { outline: 'none' },
   boxShadow: '0 16px 40px rgba(27, 58, 75, 0.16)',
 }));
 
@@ -33,6 +34,7 @@ export const Header = styled.div({
 });
 
 export const Title = styled.h2(({ theme }) => ({
+  fontFamily: theme.fonts.heading,
   margin: 0,
   fontSize: 20,
   fontWeight: 700,

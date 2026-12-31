@@ -1,3 +1,5 @@
+import type { ErrorIdEnum } from '../types/ErrorIdEnum.js';
+
 export type TError = {
   code: string;
   message: string;
@@ -8,12 +10,12 @@ export type TError = {
 
 export class AppError extends Error {
   readonly statusCode: number;
-  readonly id: string;
+  readonly id: ErrorIdEnum;
   readonly details?: Record<string, unknown>;
 
   constructor(
     statusCode: number,
-    id: string,
+    id: ErrorIdEnum,
     message: string,
     details?: Record<string, unknown>,
   ) {
