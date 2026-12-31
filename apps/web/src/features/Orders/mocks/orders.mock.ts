@@ -87,7 +87,7 @@ export function createMockPayment(
     status: 'pending',
     amountInCents,
     pixCode: method === 'pix' ? `SIMULACAO-PIX-NAO-PAGAVEL-${id}` : null,
-    checkoutUrl: null,
+    isReady: true,
     expiresAt: new Date(createdAt + minutesToExpire * 60_000).toISOString(),
     paidAt: null,
   };

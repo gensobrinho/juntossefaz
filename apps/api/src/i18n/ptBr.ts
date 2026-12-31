@@ -65,6 +65,9 @@ const PT_BR = {
       paid: 'Pagamento confirmado.',
       expired: 'O prazo de pagamento terminou.',
       cancelledByCustomer: 'Compra cancelada pelo cliente.',
+      cancelledByGateway: 'Pagamento cancelado pelo meio de pagamento.',
+      refundedByGateway: 'Pagamento estornado pelo meio de pagamento.',
+      lateRefund: 'Pagamento recebido fora do prazo e estornado.',
     },
     log: {
       expired: (count: number) => `${count} pedidos cancelados por falta de pagamento no prazo.`,
@@ -87,6 +90,21 @@ const PT_BR = {
   },
   payments: {
     closed: 'Este pagamento já foi encerrado.',
+    notFound: 'Pagamento não encontrado.',
+    gatewayUnavailable: 'O meio de pagamento não respondeu. Tente de novo em instantes.',
+    invalidSignature: 'Assinatura do aviso inválida ou vencida.',
+    amountMismatch: 'O valor do aviso é diferente do valor cobrado.',
+    log: {
+      gatewayFailed: 'Falha no gateway JuntoSeFaz:',
+      tokenMissing: 'JUNTOSEFAZ_TOKEN não definido',
+      httpStatus: (status: number) => `resposta HTTP ${status}`,
+      unexpectedPayment: 'a resposta é de outro pagamento',
+      unexpectedStatus: (status: string) => `situação inesperada: ${status}`,
+    },
+    webhookScript: {
+      paymentNotFound: 'Informe o número de um pedido com cobrança. Exemplo: webhook:send 1001 approved',
+      result: (status: number) => `Resposta HTTP ${status}`,
+    },
     simulatorDisabled: 'O simulador de pagamento está desligado.',
   },
   demo: {
