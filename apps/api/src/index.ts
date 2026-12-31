@@ -3,6 +3,7 @@ import express from 'express';
 import { createContainer } from './container.js';
 import { createAdminRouter } from './api/v1/admin.js';
 import { createV1Router } from './api/v1/index.js';
+import { createDocsRouter } from './features/docs/docs.route.js';
 import { createWebhookRouter } from './features/payments/payment.route.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -11,6 +12,7 @@ export function createApp() {
   const container = createContainer();
 
   app.use(cors());
+  app.use(createDocsRouter());
   app.use('/admin', createAdminRouter(container));
   app.use('/webhooks', createWebhookRouter(container.paymentController));
   app.use(express.json());

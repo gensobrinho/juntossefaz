@@ -26,7 +26,7 @@ const paymentSchema = z.object({
   pix_code: z.string().min(1).optional(),
 });
 
-const webhookSchema = z.object({
+export const webhookSchema = z.object({
   id: z.string().min(1).max(100),
   data: z.object({
     id: z.string().min(1).max(200),

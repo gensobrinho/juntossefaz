@@ -110,6 +110,106 @@ const PT_BR = {
   dashboard: {
     validation: { period: 'Período deve ser 7 ou 30 dias' },
   },
+  docs: {
+    title: 'API Juntossefaz',
+    description: [
+      'API da loja: catálogo, pedidos, pagamento e painel do administrador.',
+      'Valores em dinheiro são inteiros em centavos. A exceção é o aviso do gateway, que usa reais.',
+      'O gateway de pagamento é um ambiente de testes: nenhum valor é cobrado.',
+      'Todo erro segue o esquema `Error`. O campo `id` identifica o motivo e não muda.',
+    ].join('\n\n'),
+    security: 'Token devolvido por `POST /auth/login`.',
+    errorIds: (ids: string[]) => ids.map((id) => `\`${id}\``).join(', '),
+    success: { 200: 'Sucesso', 201: 'Criado', 204: 'Sucesso, sem conteúdo' },
+    tags: {
+      catalog: 'Catálogo',
+      checkout: 'Pedido e pagamento',
+      webhooks: 'Avisos do gateway',
+      auth: 'Login',
+      dashboard: 'Painel: visão geral',
+      adminProducts: 'Painel: produtos',
+      adminOrders: 'Painel: pedidos',
+      users: 'Usuários do painel',
+      system: 'Sistema',
+    },
+    params: {
+      id: 'Identificador do registro',
+      slug: 'Nome do produto no endereço da página',
+      token: 'Código `trackingToken`, devolvido ao criar o pedido',
+      idempotencyKey:
+        'Chave única por compra. Repetir a chave com os mesmos dados devolve o mesmo pedido.',
+      signature:
+        '`t=<segundos unix>,v1=<HMAC-SHA256 em hexadecimal de "t.corpo">`. Vale por 5 minutos.',
+    },
+    operations: {
+      health: { summary: 'Verificar se a API está no ar' },
+      getProducts: { summary: 'Listar produtos à venda' },
+      getProduct: { summary: 'Ver um produto à venda' },
+      getCategories: { summary: 'Listar categorias com produtos à venda' },
+      getImage: { summary: 'Baixar uma imagem enviada pelo painel' },
+      getShipping: { summary: 'Consultar o valor do frete' },
+      createOrder: {
+        summary: 'Criar um pedido',
+        description:
+          'Confere preço e estoque, reserva os produtos por 30 minutos e pede a cobrança ao gateway. Se o gateway não responder, o pedido é criado com `payment.isReady` igual a `false`.',
+      },
+      getPaymentOrder: { summary: 'Consultar o pedido e o pagamento' },
+      retryPayment: {
+        summary: 'Gerar uma nova cobrança',
+        description:
+          'Vale para pagamento recusado ou cobrança que não chegou a ser gerada. O prazo do pedido não muda.',
+      },
+      cancelPayment: {
+        summary: 'Cancelar a compra antes de pagar',
+        description: 'Cancela a cobrança no gateway e devolve os produtos ao estoque.',
+      },
+      simulate: {
+        summary: 'Simular a resposta do pagamento',
+        description:
+          'Pede ao gateway para aprovar, recusar ou vencer a cobrança. Só funciona com `PAYMENT_SIMULATOR=true` e fica desligado em produção.',
+      },
+      webhook: {
+        summary: 'Receber um aviso assinado',
+        description:
+          'O formato e a assinatura são deste projeto, pois a documentação do gateway não define avisos. O campo `amount` é em reais. Avisos repetidos não têm efeito. Para enviar um aviso de teste, use `pnpm --filter @juntossefaz/api webhook:send`.',
+      },
+      login: { summary: 'Entrar no painel' },
+      getMe: { summary: 'Ver o usuário conectado' },
+      getDashboard: {
+        summary: 'Ver os números da loja',
+        description: 'A receita soma pagamentos aprovados no período, com frete.',
+      },
+      getAdminProducts: { summary: 'Listar todos os produtos' },
+      createProduct: {
+        summary: 'Criar um produto',
+        description:
+          'Em `images.url`, envie uma imagem JPG, PNG ou WebP de até 2 MB no formato `data:image/...;base64,...` ou o endereço de uma imagem já salva.',
+      },
+      getAdminProduct: { summary: 'Ver um produto' },
+      updateProduct: {
+        summary: 'Alterar um produto',
+        description:
+          'Para mudar o estoque, envie `stock` e `previousStock`. A alteração é recusada se o estoque mudou nesse meio-tempo.',
+      },
+      deleteProduct: { summary: 'Excluir um produto' },
+      getOrders: {
+        summary: 'Listar pedidos',
+        description: 'A busca aceita número do pedido, nome ou e-mail do cliente.',
+      },
+      getOrder: { summary: 'Ver um pedido' },
+      updateOrderStatus: {
+        summary: 'Avançar ou cancelar um pedido',
+        description:
+          'O pedido avança uma etapa por vez: pago, em preparo, enviado e concluído. O cancelamento vale até o envio e estorna o pagamento aprovado.',
+      },
+      getUsers: { summary: 'Listar usuários' },
+      createUser: { summary: 'Criar um usuário' },
+      changePassword: { summary: 'Trocar a própria senha' },
+      getUser: { summary: 'Ver um usuário' },
+      updateUser: { summary: 'Alterar um usuário' },
+      deleteUser: { summary: 'Excluir um usuário' },
+    },
+  },
   demo: {
     notFound: 'Item de exemplo não encontrado',
     authorNotFound: 'Autor não encontrado',
