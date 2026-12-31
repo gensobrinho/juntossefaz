@@ -48,6 +48,47 @@ const PT_BR = {
     invalid: 'Imagem inválida. Use JPG, PNG ou WebP.',
     tooLarge: (maxInMb: number) => `Cada imagem deve ter no máximo ${maxInMb} MB.`,
   },
+  orders: {
+    notFound: 'Pedido não encontrado.',
+    productUnavailable: 'Um produto do carrinho não está mais à venda. Remova-o para continuar.',
+    outOfStock: (name: string, stock: number) => {
+      if (stock === 0) {
+        return `"${name}" esgotou. Remova-o do carrinho para continuar.`;
+      }
+      const remaining = stock === 1 ? 'Resta 1 unidade' : `Restam ${stock} unidades`;
+      return `${remaining} de "${name}". Ajuste a quantidade no carrinho.`;
+    },
+    idempotencyConflict: 'Esta chave de idempotência já foi usada em outro pedido.',
+    invalidTransition: 'O pedido já tinha mudado de etapa. Confira a situação atual.',
+    events: {
+      created: 'Pedido criado.',
+      paid: 'Pagamento confirmado.',
+      expired: 'O prazo de pagamento terminou.',
+      cancelledByCustomer: 'Compra cancelada pelo cliente.',
+    },
+    log: {
+      expired: (count: number) => `${count} pedidos cancelados por falta de pagamento no prazo.`,
+      expirationFailed: 'Falha ao cancelar pedidos vencidos:',
+    },
+    validation: {
+      idempotencyKey: 'Informe o cabeçalho Idempotency-Key com 16 a 100 letras, números ou hifens',
+      name: 'Informe nome e sobrenome',
+      email: 'Informe um e-mail válido',
+      phone: 'Informe o telefone com DDD, só números',
+      document: 'CPF inválido',
+      zipCode: 'Informe os 8 números do CEP',
+      state: 'Estado inválido',
+      required: 'Campo obrigatório',
+      quantity: 'Quantidade deve ser ao menos 1',
+      itemsMin: 'Inclua ao menos um produto',
+      itemsRepeated: 'Cada produto deve aparecer uma só vez',
+      message: 'Mensagem é obrigatória',
+    },
+  },
+  payments: {
+    closed: 'Este pagamento já foi encerrado.',
+    simulatorDisabled: 'O simulador de pagamento está desligado.',
+  },
   demo: {
     notFound: 'Item de exemplo não encontrado',
     authorNotFound: 'Autor não encontrado',

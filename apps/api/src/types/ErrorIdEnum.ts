@@ -16,6 +16,13 @@ export enum ErrorIdEnum {
   imageNotFound = 'image_not_found',
   invalidImage = 'invalid_image',
   imageTooLarge = 'image_too_large',
+  orderNotFound = 'order_not_found',
+  productUnavailable = 'product_unavailable',
+  outOfStock = 'out_of_stock',
+  idempotencyConflict = 'idempotency_conflict',
+  invalidTransition = 'invalid_transition',
+  paymentClosed = 'payment_closed',
+  simulatorDisabled = 'simulator_disabled',
   demoItemNotFound = 'demo_item_not_found',
   authorNotFound = 'author_not_found',
 }

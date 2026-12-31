@@ -58,3 +58,101 @@ model Image {
   data        Bytes
   createdAt   DateTime @default(now())
 }
+
+enum OrderStatus {
+  awaiting_payment
+  paid
+  preparing
+  shipped
+  completed
+  cancelled
+}
+
+enum OrderEventAuthor {
+  system
+  admin
+}
+
+enum PaymentMethod {
+  pix
+  credit_card
+}
+
+enum PaymentStatus {
+  pending
+  approved
+  declined
+  expired
+  cancelled
+  refunded
+}
+
+model Order {
+  id               String       @id @default(uuid())
+  number           Int          @unique @default(autoincrement())
+  trackingToken    String       @unique @default(uuid())
+  idempotencyKey   String       @unique
+  requestHash      String
+  customerName     String
+  customerEmail    String
+  customerPhone    String
+  customerDocument String
+  searchText       String
+  address          Json
+  subtotalInCents  Int
+  shippingInCents  Int
+  totalInCents     Int
+  status           OrderStatus  @default(awaiting_payment)
+  expiresAt        DateTime
+  carrier          String       @default("")
+  trackingCode     String       @default("")
+  items            OrderItem[]
+  payments         Payment[]
+  events           OrderEvent[]
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@index([status, expiresAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String @id @default(uuid())
+  orderId          String
+  order            Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId        String
+  name             String
+  imageUrl         String
+  unitPriceInCents Int
+  quantity         Int
+
+  @@unique([orderId, productId])
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  orderId       String
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  attempt       Int
+  method        PaymentMethod
+  status        PaymentStatus @default(pending)
+  amountInCents Int
+  pixCode       String?
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@unique([orderId, attempt])
+}
+
+model OrderEvent {
+  id        String           @id @default(uuid())
+  orderId   String
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    OrderStatus
+  message   String
+  author    OrderEventAuthor
+  createdAt DateTime         @default(now())
+
+  @@index([orderId, createdAt])
+}

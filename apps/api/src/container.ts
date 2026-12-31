@@ -11,6 +11,11 @@ import { DemoService } from './features/demo/demo.service.js';
 import { DemoController } from './features/demo/demo.controller.js';
 import { ImageRepository } from './features/images/image.repository.js';
 import { ImageService } from './features/images/image.service.js';
+import { OrderRepository } from './features/orders/order.repository.js';
+import { OrderService } from './features/orders/order.service.js';
+import { OrderController } from './features/orders/order.controller.js';
+import { PaymentService } from './features/payments/payment.service.js';
+import { PaymentController } from './features/payments/payment.controller.js';
 import { ProductRepository } from './features/products/product.repository.js';
 import { ProductService } from './features/products/product.service.js';
 import { ProductController } from './features/products/product.controller.js';
@@ -27,17 +32,30 @@ export function createContainer() {
   const demoRepository = new DemoRepository(prisma);
   const imageRepository = new ImageRepository(prisma);
   const productRepository = new ProductRepository(prisma);
+  const orderRepository = new OrderRepository(prisma);
 
   const authService = new AuthService(authRepository, hashAdapter, jwtAdapter);
   const userService = new UserService(userRepository, hashAdapter);
   const demoService = new DemoService(demoRepository);
   const imageService = new ImageService(imageRepository, env.apiUrl);
   const productService = new ProductService(productRepository, imageService);
+  const orderService = new OrderService(
+    orderRepository,
+    imageService,
+    env.isPaymentSimulatorEnabled,
+  );
+  const paymentService = new PaymentService(
+    orderRepository,
+    orderService,
+    env.isPaymentSimulatorEnabled,
+  );
 
   const authController = new AuthController(authService);
   const userController = new UserController(userService);
   const demoController = new DemoController(demoService);
   const productController = new ProductController(productService);
+  const orderController = new OrderController(orderService);
+  const paymentController = new PaymentController(paymentService);
 
   return {
     prisma,
@@ -48,5 +66,8 @@ export function createContainer() {
     demoController,
     imageService,
     productController,
+    orderService,
+    orderController,
+    paymentController,
   };
 }

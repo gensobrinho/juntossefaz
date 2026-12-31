@@ -18,4 +18,6 @@ export const env = {
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '8h',
   bcryptSaltRounds: Number(process.env.BCRYPT_SALT_ROUNDS) || 10,
+  isPaymentSimulatorEnabled:
+    process.env.PAYMENT_SIMULATOR === 'true' && process.env.NODE_ENV !== 'production',
 } as const;
