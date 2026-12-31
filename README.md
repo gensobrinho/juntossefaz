@@ -469,4 +469,24 @@ A ferramenta utilizada foi o **Claude Code**, da Anthropic, em três papéis:
 
 ## Deploy
 
-O projeto ainda não está hospedado. Siga [Instalação e execução](#instalação-e-execução) para usá-lo localmente.
+| Parte | Serviço | Endereço |
+|---|---|---|
+| Front-end | Vercel | https://juntossefaz.vercel.app |
+| API | Render | https://juntossefaz.onrender.com |
+| Swagger | Render | https://juntossefaz.onrender.com/docs |
+| Banco de dados | Neon (PostgreSQL) | Sem acesso público |
+
+A versão publicada também usa o staging da JuntoSeFaz. Nenhum valor é cobrado, e devem ser usados apenas dados fictícios.
+
+### Primeiro acesso pode ser lento (cold start)
+
+- **Neon:** o banco é suspenso depois de um período sem uso e volta a funcionar na primeira consulta. Essa consulta demora mais que as seguintes.
+- **Render:** no plano gratuito, a API também é suspensa sem uso e pode levar cerca de um minuto para iniciar.
+
+O front-end espera até 5 segundos por uma resposta. Se a loja mostrar um erro no primeiro acesso:
+
+1. Abra https://juntossefaz.onrender.com/products e aguarde a lista de produtos. Isso ativa a API e o banco.
+2. Volte para a loja e atualize a página.
+
+Depois disso, a navegação segue em velocidade normal enquanto houver uso.
+
