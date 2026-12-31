@@ -7,6 +7,7 @@ import '../../mocks/payment-services.mock';
 import { mockCreateOrder } from '../../../Checkout/mocks/checkout-responses.mock';
 import { orderMockStore } from '../../../Orders/mocks/order-responses.mock';
 import { productMockStore } from '../../../Products/mocks/product-responses.mock';
+import type { TPaymentMethod } from '../../../Orders/types/TOrder';
 import { mockCancelPayment, mockRetryPayment, mockSimulateOutcome } from '../../mocks/payment-responses.mock';
 import paymentManager from '../../services';
 import PaymentScreen from '../../views/PaymentScreen';
@@ -15,12 +16,12 @@ const { payment: texts } = TEXTS;
 const PRODUCT_ID = 'prod-1';
 const getStock = () => productMockStore.read().find((product) => product.id === PRODUCT_ID)?.stock;
 
-const createOrder = (idempotencyKey = 'key-1') => mockCreateOrder({
-  idempotencyKey,
+const createOrder = (paymentMethod: TPaymentMethod = 'pix') => mockCreateOrder({
+  idempotencyKey: 'key-1',
   customer: { name: 'Ana Exemplo', email: 'ana@exemplo.com', phone: '11900000000', document: '11144477735' },
   address: { zipCode: '01001000', street: 'Rua', number: '1', complement: '', district: 'Centro', city: 'São Paulo', state: 'SP' },
   items: [{ productId: PRODUCT_ID, quantity: 2 }],
-  paymentMethod: 'pix',
+  paymentMethod,
 });
 
 function renderPayment(token: string) {
@@ -59,6 +60,34 @@ describe('PaymentScreen', () => {
     expect(await findStatus(texts.declined.title)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: texts.declined.action }));
     expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
+  });
+
+  it('should refuse a card that is not a test card without calling the server', async () => {
+    const simulateOutcome = jest.spyOn(paymentManager, 'simulateOutcome');
+    const { trackingToken } = await createOrder('credit_card');
+    renderPayment(trackingToken);
+
+    fireEvent.click(await screen.findByRole('button', { name: /4242/ }));
+    fireEvent.change(screen.getByLabelText(/Número do cartão/), { target: { value: '5555555555554444' } });
+    fireEvent.click(screen.getByRole('button', { name: texts.card.submit }));
+
+    expect(screen.getByText(texts.card.errors.number)).toBeTruthy();
+    expect(simulateOutcome).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['4242', 'approved'],
+    ['0002', 'declined'],
+  ] as const)('should send only the outcome of the test card %s', async (number, outcome) => {
+    const simulateOutcome = jest.spyOn(paymentManager, 'simulateOutcome');
+    const { trackingToken } = await createOrder('credit_card');
+    renderPayment(trackingToken);
+
+    fireEvent.click(await screen.findByRole('button', { name: new RegExp(number) }));
+    fireEvent.click(screen.getByRole('button', { name: texts.card.submit }));
+
+    expect(await findStatus(texts[outcome].title)).toBeTruthy();
+    expect(simulateOutcome).toHaveBeenCalledWith(trackingToken, outcome);
   });
 
   it('should return the stock when the customer cancels', async () => {

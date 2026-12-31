@@ -4,6 +4,8 @@ import TEXTS from '@shared/i18n';
 import type { TPayment } from '@features/Orders/types/TOrder';
 import { PageTitle } from '../../../shared/styles/layout';
 import { useCountdown } from '../hooks/useCountdown';
+import type { TCardOutcome } from '../utils/testCards';
+import CardForm from './CardForm';
 import { ConfirmHint, Countdown, PixArea, PixCode, QrFrame, StatusText, Waiting } from './styles/PaymentScreen.styled';
 
 const { pending: texts } = TEXTS.payment;
@@ -12,7 +14,7 @@ export interface PaymentPendingProps {
   payment: TPayment;
   isConfirming: boolean;
   isDisabled: boolean;
-  onConfirm?: () => void;
+  onConfirm?: (outcome: TCardOutcome) => void;
 }
 
 export default function PaymentPending({ payment, isConfirming, isDisabled, onConfirm }: PaymentPendingProps) {
@@ -58,10 +60,14 @@ export default function PaymentPending({ payment, isConfirming, isDisabled, onCo
         </PixArea>
       )}
 
-      {onConfirm && (
+      {onConfirm && !isPix && (
+        <CardForm isConfirming={isConfirming} isDisabled={isDisabled} onConfirm={onConfirm} />
+      )}
+
+      {onConfirm && isPix && (
         <div>
-          <Button isLoading={isConfirming} disabled={isDisabled} onClick={onConfirm}>
-            {isPix ? texts.confirmPix : texts.confirmCard}
+          <Button isLoading={isConfirming} disabled={isDisabled} onClick={() => onConfirm('approved')}>
+            {texts.confirmPix}
           </Button>
           <ConfirmHint>{texts.confirmHint}</ConfirmHint>
         </div>

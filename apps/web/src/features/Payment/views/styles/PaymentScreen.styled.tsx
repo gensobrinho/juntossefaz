@@ -119,6 +119,14 @@ export const ConfirmHint = styled.p(({ theme }) => ({
   fontSize: 14,
 }));
 
+export const TestCards = styled.div(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 10,
+  color: theme.colors.default.primaryText,
+  p: { flexBasis: '100%', margin: 0, fontSize: 15 },
+}));
+
 export const Actions = styled.div({ display: 'flex', flexWrap: 'wrap', gap: 12 });
 
 export const SimulatorRoot = styled.section(({ theme }) => ({
