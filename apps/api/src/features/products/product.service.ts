@@ -10,7 +10,8 @@ import type {
   UpdateProductInput,
 } from './product.model.js';
 import type { ProductRepository } from './product.repository.js';
-import { buildSearchText, buildSlug, normalizeText } from './product.text.js';
+import { buildSearchText, buildSlug } from './product.text.js';
+import { normalizeText } from '../../utils/text.js';
 import TEXTS from '../../i18n/index.js';
 import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
