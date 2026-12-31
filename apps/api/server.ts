@@ -13,7 +13,7 @@ const server = app.listen(env.port, '0.0.0.0', () => {
 
 const expirationTimer = setInterval(async () => {
   try {
-    const count = await container.orderService.expireOverdueOrders();
+    const count = await container.paymentService.expireOverdueOrders();
     if (count > 0) {
       console.log(TEXTS.orders.log.expired(count));
     }

@@ -7,6 +7,41 @@ export type JwtPayload = {
   sub: string;
 };
 
+export type GatewayPaymentStatus =
+  | 'pending'
+  | 'approved'
+  | 'declined'
+  | 'expired'
+  | 'cancelled'
+  | 'refunded';
+
+export type GatewayPaymentAction = 'approve' | 'decline' | 'expire' | 'cancel' | 'refund';
+
+export type GatewayPayment = {
+  id: string;
+  status: GatewayPaymentStatus;
+  pixCode: string | null;
+};
+
+export type GatewayPaymentInput = {
+  reference: string;
+  amountInCents: number;
+  method: 'pix' | 'credit_card';
+};
+
+export type GatewayWebhookEvent = {
+  id: string;
+  paymentId: string;
+  status: GatewayPaymentStatus;
+  amountInCents: number;
+};
+
+export interface PaymentAdapter {
+  createPayment(input: GatewayPaymentInput): Promise<GatewayPayment>;
+  runAction(paymentId: string, action: GatewayPaymentAction): Promise<GatewayPaymentStatus>;
+  readWebhook(rawBody: Buffer, signature: string | undefined): GatewayWebhookEvent;
+}
+
 export interface IJwtAdapter {
   sign(payload: JwtPayload): string;
   verify(token: string): JwtPayload;

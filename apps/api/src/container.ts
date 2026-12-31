@@ -1,5 +1,10 @@
 import { env } from './config/env.js';
-import { BcryptHashAdapter, JwtAdapter, createPrismaClient } from './adapters/index.js';
+import {
+  BcryptHashAdapter,
+  JuntoSeFazPaymentAdapter,
+  JwtAdapter,
+  createPrismaClient,
+} from './adapters/index.js';
 import { AuthRepository } from './features/auth/auth.repository.js';
 import { AuthService } from './features/auth/auth.service.js';
 import { AuthController } from './features/auth/auth.controller.js';
@@ -26,6 +31,7 @@ export function createContainer() {
   const prisma = createPrismaClient();
   const hashAdapter = new BcryptHashAdapter(env.bcryptSaltRounds);
   const jwtAdapter = new JwtAdapter(env.jwtSecret, env.jwtExpiresIn);
+  const paymentAdapter = new JuntoSeFazPaymentAdapter(env.juntoSeFaz);
 
   const authRepository = new AuthRepository(prisma);
   const userRepository = new UserRepository(prisma);
@@ -39,16 +45,13 @@ export function createContainer() {
   const demoService = new DemoService(demoRepository);
   const imageService = new ImageService(imageRepository, env.apiUrl);
   const productService = new ProductService(productRepository, imageService);
-  const orderService = new OrderService(
+  const paymentService = new PaymentService(
     orderRepository,
+    paymentAdapter,
     imageService,
     env.isPaymentSimulatorEnabled,
   );
-  const paymentService = new PaymentService(
-    orderRepository,
-    orderService,
-    env.isPaymentSimulatorEnabled,
-  );
+  const orderService = new OrderService(orderRepository, imageService, paymentService);
 
   const authController = new AuthController(authService);
   const userController = new UserController(userService);
@@ -66,7 +69,9 @@ export function createContainer() {
     demoController,
     imageService,
     productController,
-    orderService,
+    paymentAdapter,
+    paymentService,
+    orderRepository,
     orderController,
     paymentController,
   };

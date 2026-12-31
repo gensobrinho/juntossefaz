@@ -14,6 +14,6 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server.ts", "src/**/*", "prisma/seed.ts"],
+  "include": ["server.ts", "src/**/*", "prisma/seed.ts", "scripts/**/*"],
   "exclude": ["node_modules", "dist", "src/**/__tests__/**"]
 }

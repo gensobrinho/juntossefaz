@@ -137,12 +137,20 @@ model Payment {
   method        PaymentMethod
   status        PaymentStatus @default(pending)
   amountInCents Int
+  gatewayId     String?       @unique
   pixCode       String?
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   @@unique([orderId, attempt])
+}
+
+model WebhookEvent {
+  id        String   @id
+  gatewayId String
+  status    String
+  createdAt DateTime @default(now())
 }
 
 model OrderEvent {
