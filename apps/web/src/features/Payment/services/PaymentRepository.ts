@@ -1,25 +1,28 @@
-import {
-  mockCancelPayment,
-  mockGetPaymentOrder,
-  mockRetryPayment,
-  mockSimulateOutcome,
-} from '../mocks/payment-responses.mock';
-import type { IPaymentRepository, TSimulatedOutcome } from '../types/IPaymentRepository';
+import { ORDER_API, type DemoApi } from '@shared/api';
+import type { IPaymentRepository, TPaymentOrder, TSimulatedOutcome } from '../types/IPaymentRepository';
+
+const getOrderUrl = (token: string) => `${ORDER_API.ENTRY_POINTS.ORDERS}/${encodeURIComponent(token)}`;
 
 export class PaymentRepository implements IPaymentRepository {
-  getPaymentOrder(token: string) {
-    return mockGetPaymentOrder(token);
+  constructor(private readonly api: DemoApi) {}
+
+  async getPaymentOrder(token: string) {
+    const response = await this.api.get<TPaymentOrder>(getOrderUrl(token));
+    return response.data;
   }
 
-  retryPayment(token: string) {
-    return mockRetryPayment(token);
+  async retryPayment(token: string) {
+    const response = await this.api.post<TPaymentOrder>(`${getOrderUrl(token)}/payments`);
+    return response.data;
   }
 
-  cancelPayment(token: string) {
-    return mockCancelPayment(token);
+  async cancelPayment(token: string) {
+    const response = await this.api.post<TPaymentOrder>(`${getOrderUrl(token)}/cancel`);
+    return response.data;
   }
 
-  simulateOutcome(token: string, outcome: TSimulatedOutcome) {
-    return mockSimulateOutcome(token, outcome);
+  async simulateOutcome(token: string, outcome: TSimulatedOutcome) {
+    const response = await this.api.post<TPaymentOrder>(`${getOrderUrl(token)}/simulate`, { outcome });
+    return response.data;
   }
 }

@@ -3,7 +3,7 @@ import type { TOrder } from '../../Orders/types/TOrder';
 export type TPaymentOrder = Pick<
   TOrder,
   'number' | 'items' | 'subtotalInCents' | 'shippingInCents' | 'totalInCents' | 'status' | 'payment'
->;
+> & { isSimulated: boolean };
 
 export type TSimulatedOutcome = 'approved' | 'declined' | 'expired';
 

@@ -3,6 +3,7 @@ import TEXTS from '@shared/i18n';
 import { renderWithProviders } from '@shared/utils/testSetup';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
+import '../../mocks/payment-services.mock';
 import { mockCreateOrder } from '../../../Checkout/mocks/checkout-responses.mock';
 import { orderMockStore } from '../../../Orders/mocks/order-responses.mock';
 import { productMockStore } from '../../../Products/mocks/product-responses.mock';
@@ -85,6 +86,16 @@ describe('PaymentScreen', () => {
     const { trackingToken } = await createOrder();
     await mockCancelPayment(trackingToken);
     await expect(mockSimulateOutcome(trackingToken, 'approved')).rejects.toMatchObject({ response: { status: 409 } });
+  });
+
+  it('should hide the simulator when the server does not allow it', async () => {
+    const { trackingToken } = await createOrder();
+    const order = await paymentManager.getPaymentOrder(trackingToken);
+    jest.spyOn(paymentManager, 'getPaymentOrder').mockResolvedValue({ ...order, isSimulated: false });
+    renderPayment(trackingToken);
+
+    expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
+    expect(screen.queryByText(texts.simulator.title)).toBeNull();
   });
 
   it('should offer a new attempt when the request fails', async () => {

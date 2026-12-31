@@ -91,7 +91,7 @@ export default function PaymentScreen() {
                 </Button>
               </Actions>
             )}
-            {isPending && <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />}
+            {isPending && order.isSimulated && <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />}
           </PaymentColumn>
 
           <Panel>

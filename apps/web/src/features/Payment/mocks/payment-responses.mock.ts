@@ -15,6 +15,7 @@ const toPaymentOrder = (order: TOrder): TPaymentOrder => ({
   totalInCents: order.totalInCents,
   status: order.status,
   payment: order.payment,
+  isSimulated: true,
 });
 
 function requirePending(order: TOrder) {
