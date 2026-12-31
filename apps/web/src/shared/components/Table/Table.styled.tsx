@@ -1,5 +1,8 @@
 import styled from '@emotion/styled';
-import { MOBILE } from '../../styles/layout';
+
+const NARROW = '@container (max-width: 700px)';
+
+export const TableContainer = styled.div({ containerType: 'inline-size' });
 
 export const StyledTable = styled.table(({ theme }) => {
   const colors = theme.colors.default;
@@ -23,7 +26,7 @@ export const StyledTable = styled.table(({ theme }) => {
     },
     th: { color: colors.secondaryText, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' },
     'tbody tr': { borderTop: `1px solid ${colors.border}` },
-    [MOBILE]: {
+    [NARROW]: {
       '&, tbody, tr, td': { display: 'block' },
       thead: { display: 'none' },
       'tbody tr': { padding: '12px 0' },

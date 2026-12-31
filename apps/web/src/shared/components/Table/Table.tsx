@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyledTable } from './Table.styled';
+import { StyledTable, TableContainer } from './Table.styled';
 
 export interface TableColumn<T> {
   key: string;
@@ -17,26 +17,28 @@ export interface TableProps<T> {
 
 export default function Table<T>({ caption, columns, rows, getRowKey }: TableProps<T>) {
   return (
-    <StyledTable>
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.key} scope="col" data-align={column.align}>{column.label}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={getRowKey(row)}>
+    <TableContainer>
+      <StyledTable>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
             {columns.map((column) => (
-              <td key={column.key} data-align={column.align} data-label={column.label}>
-                {column.render(row)}
-              </td>
+              <th key={column.key} scope="col" data-align={column.align}>{column.label}</th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </StyledTable>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={getRowKey(row)}>
+              {columns.map((column) => (
+                <td key={column.key} data-align={column.align} data-label={column.label}>
+                  {column.render(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </StyledTable>
+    </TableContainer>
   );
 }
