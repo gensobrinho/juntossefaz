@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { Route, Routes } from 'react-router-dom';
 import TEXTS from '@shared/i18n';
 import { renderWithProviders } from '@shared/utils/testSetup';
+import '@features/Dashboard/mocks/dashboard-services.mock';
 import '@features/Auth/mocks/auth-services.mock';
 import { usePersistSession } from '@features/Auth/hooks/usePersistSession';
 import { AUTH_TEST_CREDENTIALS, AUTH_TEST_TOKEN, AUTH_TEST_USER } from '@features/Auth/mocks/auth-test-data.mock';

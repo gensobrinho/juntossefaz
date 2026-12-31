@@ -39,6 +39,12 @@ export const ORDER_API = {
   },
 } as const;
 
+export const DASHBOARD_API = {
+  ENTRY_POINTS: {
+    ADMIN_DASHBOARD: '/admin/dashboard',
+  },
+} as const;
+
 export const DEMO_API = {
   ENTRY_POINTS: {
     GET_ITEMS: '/demo',

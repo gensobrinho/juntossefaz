@@ -5,6 +5,7 @@ import { orderMockStore } from '@features/Orders/mocks/order-responses.mock';
 import type { TOrder } from '@features/Orders/types/TOrder';
 import { productMockStore } from '@features/Products/mocks/product-responses.mock';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../mocks/dashboard-services.mock';
 import dashboardManager from '../../services';
 import DashboardScreen from '../../views/DashboardScreen';
 
