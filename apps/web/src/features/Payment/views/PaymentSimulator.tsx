@@ -1,6 +1,6 @@
+import type { TPaymentMethod } from '@features/Orders/types/TOrder';
 import { Button } from '@shared/components';
 import TEXTS from '@shared/i18n';
-import type { TPaymentMethod } from '@features/Orders/types/TOrder';
 import type { TSimulatedOutcome } from '../types/IPaymentRepository';
 import { SimulatorActions, SimulatorRoot } from './styles/PaymentScreen.styled';
 

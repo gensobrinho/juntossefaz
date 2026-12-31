@@ -14,10 +14,11 @@ export interface PaymentPendingProps {
   payment: TPayment;
   isConfirming: boolean;
   isDisabled: boolean;
-  onConfirm?: (outcome: TCardOutcome) => void;
+  isCardEnabled: boolean;
+  onConfirm: (action: 'confirm' | TCardOutcome) => void;
 }
 
-export default function PaymentPending({ payment, isConfirming, isDisabled, onConfirm }: PaymentPendingProps) {
+export default function PaymentPending({ payment, isConfirming, isDisabled, isCardEnabled, onConfirm }: PaymentPendingProps) {
   const remaining = useCountdown(payment.expiresAt);
   const isPix = payment.method === 'pix';
 
@@ -34,7 +35,7 @@ export default function PaymentPending({ payment, isConfirming, isDisabled, onCo
     <>
       <div>
         <PageTitle>{isPix ? texts.pixTitle : texts.cardTitle}</PageTitle>
-        <StatusText>{isPix ? texts.pixDescription : texts.cardDescription}</StatusText>
+        {isPix && <StatusText>{texts.pixDescription}</StatusText>}
       </div>
 
       <Countdown>
@@ -60,13 +61,13 @@ export default function PaymentPending({ payment, isConfirming, isDisabled, onCo
         </PixArea>
       )}
 
-      {onConfirm && !isPix && (
+      {!isPix && isCardEnabled && (
         <CardForm isConfirming={isConfirming} isDisabled={isDisabled} onConfirm={onConfirm} />
       )}
 
-      {onConfirm && isPix && (
+      {isPix && (
         <div>
-          <Button isLoading={isConfirming} disabled={isDisabled} onClick={() => onConfirm('approved')}>
+          <Button isLoading={isConfirming} disabled={isDisabled} onClick={() => onConfirm('confirm')}>
             {texts.confirmPix}
           </Button>
           <ConfirmHint>{texts.confirmHint}</ConfirmHint>

@@ -40,6 +40,7 @@ describe('PaymentScreen', () => {
   });
 
   it('should confirm the order only after the payment is approved', async () => {
+    const confirmPayment = jest.spyOn(paymentManager, 'confirmPayment');
     const { trackingToken } = await createOrder();
     renderPayment(trackingToken);
 
@@ -49,6 +50,7 @@ describe('PaymentScreen', () => {
     expect(await findStatus(texts.approved.title)).toBeTruthy();
     const order = orderMockStore.read().find((item) => item.trackingToken === trackingToken);
     expect(order?.status).toBe('paid');
+    expect(confirmPayment).toHaveBeenCalledWith(trackingToken);
     expect(screen.getByRole('link', { name: texts.trackOrder }).getAttribute('href')).toBe(`/pedido/${trackingToken}`);
   });
 
@@ -118,15 +120,19 @@ describe('PaymentScreen', () => {
     await expect(mockSimulateOutcome(trackingToken, 'approved')).rejects.toMatchObject({ response: { status: 409 } });
   });
 
-  it('should hide the simulator when the server does not allow it', async () => {
-    const { trackingToken } = await createOrder();
+  it.each([
+    ['pix', texts.pending.pixTitle],
+    ['credit_card', texts.pending.cardTitle],
+  ] as const)('should hide the simulator and the test card when they are off (%s)', async (method, title) => {
+    const { trackingToken } = await createOrder(method);
     const order = await paymentManager.getPaymentOrder(trackingToken);
     jest.spyOn(paymentManager, 'getPaymentOrder').mockResolvedValue({ ...order, isSimulated: false });
     renderPayment(trackingToken);
 
-    expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
+    expect(await findStatus(title)).toBeTruthy();
     expect(screen.queryByText(texts.simulator.title)).toBeNull();
-    expect(screen.queryByRole('button', { name: texts.pending.confirmPix })).toBeNull();
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(Boolean(screen.queryByRole('button', { name: texts.pending.confirmPix }))).toBe(method === 'pix');
   });
 
   it('should let the customer charge again when the gateway did not answer', async () => {

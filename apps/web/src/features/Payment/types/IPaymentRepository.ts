@@ -22,5 +22,6 @@ export interface IPaymentRepository {
   getPaymentOrder(token: string): Promise<TPaymentOrder>;
   retryPayment(token: string): Promise<TPaymentOrder>;
   cancelPayment(token: string): Promise<TPaymentOrder>;
+  confirmPayment(token: string): Promise<TPaymentOrder>;
   simulateOutcome(token: string, outcome: TSimulatedOutcome): Promise<TPaymentOrder>;
 }

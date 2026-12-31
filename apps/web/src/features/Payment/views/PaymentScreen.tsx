@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { generatePath, useParams } from 'react-router-dom';
-import { Button, ButtonLink, Dialog, Spinner, StatusMessage } from '@shared/components';
-import TEXTS from '@shared/i18n';
 import { RoutesEnum } from '@/src/_app/types/RoutesEnum';
 import type { TPaymentStatus } from '@features/Orders/types/TOrder';
 import OrderItemsSummary from '@features/Orders/views/OrderItemsSummary';
+import { Button, ButtonLink, Dialog, Spinner, StatusMessage } from '@shared/components';
+import TEXTS from '@shared/i18n';
+import { useState } from 'react';
+import { generatePath, useParams } from 'react-router-dom';
 import { Container, PageTitle, Panel, PanelTitle } from '../../../shared/styles/layout';
 import { usePaymentActions } from '../hooks/usePaymentActions';
 import { usePaymentOrder } from '../hooks/usePaymentOrder';
@@ -29,11 +29,19 @@ export default function PaymentScreen() {
   const [isCancelOpen, setCancelOpen] = useState(false);
 
   if (isLoading) {
-    return <PaymentPage><Spinner centered size={28} /></PaymentPage>;
+    return (
+      <PaymentPage>
+        <Spinner centered size={28} />
+      </PaymentPage>
+    );
   }
 
   if (!order && !isNotFound) {
-    return <Container><StatusMessage onRetry={() => void refetch()} /></Container>;
+    return (
+      <Container>
+        <StatusMessage onRetry={() => void refetch()} />
+      </Container>
+    );
   }
 
   if (!order) {
@@ -47,7 +55,6 @@ export default function PaymentScreen() {
   }
 
   const { payment } = order;
-  const confirmActions = payment.method === 'pix' ? ['confirm'] : ['approved', 'declined'];
   const isPending = payment.status === 'pending';
   const isDeclined = payment.status === 'declined';
   const isOpen = isPending || isDeclined;
@@ -61,13 +68,19 @@ export default function PaymentScreen() {
       </div>
       <Actions>
         {isDeclined ? (
-          <Button isLoading={pendingAction === 'retry'} disabled={Boolean(pendingAction)} onClick={() => runAction('retry')}>
+          <Button
+            isLoading={pendingAction === 'retry'}
+            disabled={Boolean(pendingAction)}
+            onClick={() => runAction('retry')}
+          >
             {texts.declined.action}
           </Button>
         ) : (
           <>
             <ButtonLink to={generatePath(RoutesEnum.ORDER, { token })}>{texts.trackOrder}</ButtonLink>
-            <ButtonLink variant="secondary" to={RoutesEnum.PRODUCTS}>{texts[status].action}</ButtonLink>
+            <ButtonLink variant="secondary" to={RoutesEnum.PRODUCTS}>
+              {texts[status].action}
+            </ButtonLink>
           </>
         )}
       </Actions>
@@ -82,9 +95,9 @@ export default function PaymentScreen() {
       return (
         <PaymentPending
           payment={payment}
-          isConfirming={confirmActions.includes(pendingAction ?? '')}
+          isConfirming={pendingAction === 'approved'}
           isDisabled={Boolean(pendingAction)}
-          onConfirm={order.isSimulated ? runAction : undefined}
+          onConfirm={order.isSimulated ? () => runAction('approved') : undefined}
         />
       );
     }
@@ -95,7 +108,11 @@ export default function PaymentScreen() {
           <StatusText>{texts.unavailable.description}</StatusText>
         </div>
         <Actions>
-          <Button isLoading={pendingAction === 'retry'} disabled={Boolean(pendingAction)} onClick={() => runAction('retry')}>
+          <Button
+            isLoading={pendingAction === 'retry'}
+            disabled={Boolean(pendingAction)}
+            onClick={() => runAction('retry')}
+          >
             {texts.unavailable.action}
           </Button>
         </Actions>
@@ -123,7 +140,7 @@ export default function PaymentScreen() {
               </Actions>
             )}
             {isPending && payment.isReady && order.isSimulated && (
-              <PaymentSimulator method={payment.method} pendingAction={pendingAction} onSelect={runAction} />
+              <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />
             )}
           </PaymentColumn>
 

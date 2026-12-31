@@ -13,6 +13,7 @@ jest.mock('../services', () => ({
     getPaymentOrder: mockGetPaymentOrder,
     retryPayment: mockRetryPayment,
     cancelPayment: mockCancelPayment,
+    confirmPayment: (token) => mockSimulateOutcome(token, 'approved'),
     simulateOutcome: mockSimulateOutcome,
   }),
 }));

@@ -21,6 +21,11 @@ export class PaymentRepository implements IPaymentRepository {
     return response.data;
   }
 
+  async confirmPayment(token: string) {
+    const response = await this.api.post<TPaymentOrder>(`${getOrderUrl(token)}/confirm`);
+    return response.data;
+  }
+
   async simulateOutcome(token: string, outcome: TSimulatedOutcome) {
     const response = await this.api.post<TPaymentOrder>(`${getOrderUrl(token)}/simulate`, { outcome });
     return response.data;

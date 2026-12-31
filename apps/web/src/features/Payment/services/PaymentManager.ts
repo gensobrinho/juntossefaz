@@ -15,6 +15,10 @@ export class PaymentManager {
     return this.repository.cancelPayment(token);
   }
 
+  confirmPayment(token: string): Promise<TPaymentOrder> {
+    return this.repository.confirmPayment(token);
+  }
+
   simulateOutcome(token: string, outcome: TSimulatedOutcome): Promise<TPaymentOrder> {
     return this.repository.simulateOutcome(token, outcome);
   }

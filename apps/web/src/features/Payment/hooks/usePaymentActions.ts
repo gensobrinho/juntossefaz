@@ -5,7 +5,7 @@ import { getErrorMessage } from '../../../shared/utils/getErrorMessage';
 import paymentManager from '../services';
 import type { TSimulatedOutcome } from '../types/IPaymentRepository';
 
-type TPaymentAction = 'retry' | 'cancel' | TSimulatedOutcome;
+type TPaymentAction = 'retry' | 'cancel' | 'confirm' | TSimulatedOutcome;
 
 export function usePaymentActions(token: string) {
   const queryClient = useQueryClient();
@@ -16,6 +16,9 @@ export function usePaymentActions(token: string) {
       }
       if (action === 'cancel') {
         return paymentManager.cancelPayment(token);
+      }
+      if (action === 'confirm') {
+        return paymentManager.confirmPayment(token);
       }
       return paymentManager.simulateOutcome(token, action);
     },
