@@ -1,6 +1,10 @@
-import { createMockStore, MockApiError } from '../../../shared/mocks/mockApi';
+import { createMockStore, MockApiError, mockResponse } from '../../../shared/mocks/mockApi';
+import { normalizeText } from '../../../shared/utils/format';
+import { paginate } from '../../../shared/utils/paginate';
 import { productMockStore } from '../../Products/mocks/product-responses.mock';
+import type { TGetOrdersParams, TUpdateOrderStatusPayload } from '../types/IOrderRepository';
 import type { TOrder, TOrderEvent, TOrderStatus } from '../types/TOrder';
+import { canChangeStatus } from '../utils/orderTransitions';
 import { createOrderSeed } from './orders.mock';
 
 export const orderMockStore = createMockStore<TOrder[]>('orders', createOrderSeed);
@@ -58,4 +62,43 @@ export function requireOrder(order: TOrder | undefined): TOrder {
 
 export function saveOrder(updated: TOrder) {
   orderMockStore.write(readOrders().map((order) => (order.id === updated.id ? updated : order)));
+}
+
+export async function mockGetOrders(params: TGetOrdersParams) {
+  const search = normalizeText(params.search ?? '').replace(/^#/, '');
+  const orders = readOrders()
+    .filter((order) => !params.status || order.status === params.status)
+    .filter((order) => !search
+      || normalizeText(`${order.number} ${order.customer.name} ${order.customer.email}`).includes(search))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return mockResponse(paginate(orders, params.page ?? 1, params.limit ?? 10));
+}
+
+export async function mockGetOrderById(id: string) {
+  return mockResponse(requireOrder(readOrders().find((order) => order.id === id)));
+}
+
+export async function mockUpdateOrderStatus(id: string, payload: TUpdateOrderStatusPayload) {
+  const order = requireOrder(readOrders().find((item) => item.id === id));
+  if (!canChangeStatus(order, payload.status)) {
+    throw new MockApiError(409, 'invalid_transition', 'O pedido já tinha mudado de etapa. Confira a situação atual.');
+  }
+
+  const isCancelling = payload.status === 'cancelled';
+  if (isCancelling) {
+    moveStock(order, 1);
+  }
+  const wasPaid = order.payment.status === 'approved';
+  const updated: TOrder = {
+    ...order,
+    status: payload.status,
+    carrier: payload.carrier || order.carrier,
+    trackingCode: payload.trackingCode || order.trackingCode,
+    payment: isCancelling
+      ? { ...order.payment, status: wasPaid ? 'refunded' : 'cancelled' }
+      : order.payment,
+    history: [...order.history, createOrderEvent(payload.status, payload.message, 'admin')],
+  };
+  saveOrder(updated);
+  return mockResponse(updated);
 }

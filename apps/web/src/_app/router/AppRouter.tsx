@@ -14,6 +14,8 @@ import { RoutesEnum } from '../types/RoutesEnum';
 import { PrivateRoute } from './PrivateRoute';
 
 const DashboardScreen = lazy(() => import('@features/Dashboard/views/DashboardScreen'));
+const OrderListScreen = lazy(() => import('@features/Orders/views/OrderListScreen'));
+const OrderDetailsScreen = lazy(() => import('@features/Orders/views/OrderDetailsScreen'));
 const ProductListScreen = lazy(() => import('@features/Products/views/admin/ProductListScreen'));
 const ProductFormScreen = lazy(() => import('@features/Products/views/admin/ProductFormScreen'));
 
@@ -43,6 +45,8 @@ export function AppRouter() {
               <Route path={RoutesEnum.ADMIN_PRODUCTS} element={<ProductListScreen />} />
               <Route path={RoutesEnum.ADMIN_PRODUCT_CREATE} element={<ProductFormScreen />} />
               <Route path={RoutesEnum.ADMIN_PRODUCT_EDIT} element={<ProductFormScreen />} />
+              <Route path={RoutesEnum.ADMIN_ORDERS} element={<OrderListScreen />} />
+              <Route path={RoutesEnum.ADMIN_ORDER} element={<OrderDetailsScreen />} />
             </Route>
           </Route>
         </Routes>

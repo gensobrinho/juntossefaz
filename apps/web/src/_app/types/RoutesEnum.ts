@@ -9,6 +9,8 @@ export enum RoutesEnum {
   ADMIN_PRODUCTS = '/admin/produtos',
   ADMIN_PRODUCT_CREATE = '/admin/produtos/novo',
   ADMIN_PRODUCT_EDIT = '/admin/produtos/:id',
+  ADMIN_ORDERS = '/admin/pedidos',
+  ADMIN_ORDER = '/admin/pedidos/:id',
   DEMO = '/demo',
   DEMO_CREATE = '/demo/novo',
   DEMO_EDIT = '/demo/:id/editar',
