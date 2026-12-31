@@ -55,18 +55,6 @@ export default function PaymentPending({ payment }: PaymentPendingProps) {
         </PixArea>
       )}
 
-      {!isPix && (
-        <div>
-          <Button
-            disabled={!payment.checkoutUrl}
-            onClick={() => payment.checkoutUrl && window.location.assign(payment.checkoutUrl)}
-          >
-            {texts.openCard}
-          </Button>
-          {!payment.checkoutUrl && <StatusText>{texts.cardUnavailable}</StatusText>}
-        </div>
-      )}
-
       <Waiting role="status">
         <Spinner size={18} aria-hidden />
         <span>{texts.waiting}</span>

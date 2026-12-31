@@ -98,6 +98,21 @@ describe('PaymentScreen', () => {
     expect(screen.queryByText(texts.simulator.title)).toBeNull();
   });
 
+  it('should let the customer charge again when the gateway did not answer', async () => {
+    const { trackingToken } = await createOrder();
+    const order = await paymentManager.getPaymentOrder(trackingToken);
+    jest.spyOn(paymentManager, 'getPaymentOrder')
+      .mockResolvedValueOnce({ ...order, payment: { ...order.payment, isReady: false, pixCode: null } });
+    const retryPayment = jest.spyOn(paymentManager, 'retryPayment').mockResolvedValue(order);
+    renderPayment(trackingToken);
+
+    expect(await findStatus(texts.unavailable.title)).toBeTruthy();
+    expect(screen.queryByText(texts.simulator.title)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: texts.unavailable.action }));
+    expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
+    expect(retryPayment).toHaveBeenCalledWith(trackingToken);
+  });
+
   it('should offer a new attempt when the request fails', async () => {
     const { trackingToken } = await createOrder();
     jest.spyOn(paymentManager, 'getPaymentOrder').mockRejectedValueOnce(new Error('offline'));

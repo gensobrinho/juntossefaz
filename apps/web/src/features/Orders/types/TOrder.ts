@@ -47,7 +47,7 @@ export type TPayment = {
   status: TPaymentStatus;
   amountInCents: number;
   pixCode: string | null;
-  checkoutUrl: string | null;
+  isReady: boolean;
   expiresAt: string;
   paidAt: string | null;
 };

@@ -70,15 +70,35 @@ export default function PaymentScreen() {
     </>
   );
 
+  const renderPayment = () => {
+    if (payment.status !== 'pending') {
+      return renderResult(payment.status);
+    }
+    if (payment.isReady) {
+      return <PaymentPending payment={payment} />;
+    }
+    return (
+      <>
+        <div role="status">
+          <PageTitle>{texts.unavailable.title}</PageTitle>
+          <StatusText>{texts.unavailable.description}</StatusText>
+        </div>
+        <Actions>
+          <Button isLoading={pendingAction === 'retry'} disabled={Boolean(pendingAction)} onClick={() => runAction('retry')}>
+            {texts.unavailable.action}
+          </Button>
+        </Actions>
+      </>
+    );
+  };
+
   return (
     <Container>
       <PaymentPage>
         <PaymentLayout>
           <PaymentColumn>
             <OrderNumber>{texts.order(order.number)}</OrderNumber>
-            {payment.status === 'pending'
-              ? <PaymentPending payment={payment} />
-              : renderResult(payment.status)}
+            {renderPayment()}
             {isOpen && (
               <Actions>
                 <Button
@@ -91,7 +111,7 @@ export default function PaymentScreen() {
                 </Button>
               </Actions>
             )}
-            {isPending && order.isSimulated && <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />}
+            {isPending && payment.isReady && order.isSimulated && <PaymentSimulator pendingAction={pendingAction} onSelect={runAction} />}
           </PaymentColumn>
 
           <Panel>
