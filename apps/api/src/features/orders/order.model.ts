@@ -95,7 +95,7 @@ export type PaymentDto = {
   status: PaymentStatus;
   amountInCents: number;
   pixCode: string | null;
-  checkoutUrl: string | null;
+  isReady: boolean;
   expiresAt: string;
   paidAt: string | null;
 };

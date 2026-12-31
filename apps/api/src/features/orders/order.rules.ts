@@ -1,4 +1,7 @@
 import type { OrderEventAuthor, OrderStatus } from '@prisma/client';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
+import { AppError } from '../../utils/AppError.js';
 import type { OrderChange, OrderDetails } from './order.repository.js';
 
 export const SHIPPING_IN_CENTS = 1990;
@@ -11,6 +14,13 @@ const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
 };
 
 const CANCELLABLE: OrderStatus[] = ['awaiting_payment', 'paid', 'preparing'];
+
+export function requireOrder(order: OrderDetails | null): OrderDetails {
+  if (!order) {
+    throw new AppError(404, ErrorIdEnum.orderNotFound, TEXTS.orders.notFound);
+  }
+  return order;
+}
 
 export const getCurrentPayment = (order: OrderDetails) => order.payments[order.payments.length - 1];
 

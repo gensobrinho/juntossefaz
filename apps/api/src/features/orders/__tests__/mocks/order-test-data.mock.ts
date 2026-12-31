@@ -70,6 +70,7 @@ export function createOrderEntity(
         method: 'pix',
         status: paymentStatus,
         amountInCents: 3990,
+        gatewayId: 'gateway-1',
         pixCode: null,
         paidAt: null,
         createdAt: CREATED_AT,

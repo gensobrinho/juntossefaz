@@ -10,6 +10,7 @@ export type OrderDetails = Prisma.OrderGetPayload<{ include: typeof DETAILS }>;
 
 export type OrderChange = {
   order?: Prisma.OrderUpdateInput;
+  paymentId?: string;
   payment?: Prisma.PaymentUpdateInput;
   newPayment?: Prisma.PaymentCreateWithoutOrderInput;
   event?: Prisma.OrderEventCreateWithoutOrderInput;
@@ -50,12 +51,12 @@ export class OrderRepository {
 
   change(
     id: string,
-    decide: (order: OrderDetails) => OrderChange | null,
+    decide: (order: OrderDetails) => OrderChange | null | Promise<OrderChange | null>,
   ): Promise<OrderDetails> {
     return this.prisma.$transaction(async (transaction) => {
       await transaction.$executeRaw`SELECT "id" FROM "Order" WHERE "id" = ${id} FOR UPDATE`;
       const current = await transaction.order.findUniqueOrThrow({ where: { id }, include: DETAILS });
-      const change = decide(current);
+      const change = await decide(current);
       if (!change) {
         return current;
       }
@@ -71,7 +72,7 @@ export class OrderRepository {
       }
       if (change.payment) {
         await transaction.payment.update({
-          where: { id: current.payments[current.payments.length - 1].id },
+          where: { id: change.paymentId ?? current.payments[current.payments.length - 1].id },
           data: change.payment,
         });
       }
@@ -124,6 +125,21 @@ export class OrderRepository {
 
   findByToken(trackingToken: string): Promise<OrderDetails | null> {
     return this.prisma.order.findUnique({ where: { trackingToken }, include: DETAILS });
+  }
+
+  findByGatewayId(gatewayId: string): Promise<OrderDetails | null> {
+    return this.prisma.order.findFirst({
+      where: { payments: { some: { gatewayId } } },
+      include: DETAILS,
+    });
+  }
+
+  async hasWebhookEvent(id: string): Promise<boolean> {
+    return (await this.prisma.webhookEvent.count({ where: { id } })) > 0;
+  }
+
+  async saveWebhookEvent(event: Prisma.WebhookEventCreateManyInput): Promise<void> {
+    await this.prisma.webhookEvent.createMany({ data: event, skipDuplicates: true });
   }
 
   async findOverdueIds(now: Date, take: number): Promise<string[]> {

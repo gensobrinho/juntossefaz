@@ -3,6 +3,8 @@ import type { Product } from '@prisma/client';
 import type { ImageService } from '../../../images/image.service.js';
 import { PRODUCT_ENTITY } from '../../../products/__tests__/mocks/product-test-data.mock.js';
 import { createOrderSchema, idempotencyKeySchema } from '../../order.model.js';
+import { createPaymentAdapterMock, GATEWAY_ERROR } from '../../../payments/__tests__/mocks/payment-adapter.mock.js';
+import { PaymentService } from '../../../payments/payment.service.js';
 import { OrderService } from '../../order.service.js';
 import { createOrderRepositoryMock } from '../mocks/order-repository.mock.js';
 import { createOrderEntity, IDEMPOTENCY_KEY, ORDER_INPUT } from '../mocks/order-test-data.mock.js';
@@ -11,7 +13,9 @@ const imageService = { toPublicUrl: (path: string) => path } as ImageService;
 
 function createService(order = createOrderEntity(), products: Product[] = [PRODUCT_ENTITY]) {
   const mocks = createOrderRepositoryMock(order, products);
-  return { ...mocks, service: new OrderService(mocks.repository, imageService, true) };
+  const adapter = createPaymentAdapterMock();
+  const paymentService = new PaymentService(mocks.repository, adapter, imageService, true);
+  return { ...mocks, adapter, service: new OrderService(mocks.repository, imageService, paymentService) };
 }
 
 const PAYLOAD = { message: 'Mensagem', carrier: 'Correios', trackingCode: 'AB1' };
@@ -45,6 +49,22 @@ describe('OrderService', () => {
     });
   });
 
+  it('should keep the order when the gateway does not answer', async () => {
+    const order = createOrderEntity();
+    order.payments[0].gatewayId = null;
+    const { service, adapter } = createService(order);
+    adapter.createPayment.mockRejectedValue(GATEWAY_ERROR);
+    await expect(service.createOrder(ORDER_INPUT, IDEMPOTENCY_KEY)).resolves.toMatchObject({ number: 1001 });
+    expect(adapter.createPayment).toHaveBeenCalledTimes(1);
+  });
+
+  it('should keep a paid order when the refund fails', async () => {
+    const { service, adapter, changes } = createService(createOrderEntity('paid', 'approved'));
+    adapter.runAction.mockRejectedValue(GATEWAY_ERROR);
+    await expect(service.updateStatus('order-1', { ...PAYLOAD, status: 'cancelled' })).rejects.toBe(GATEWAY_ERROR);
+    expect(changes).toEqual([]);
+  });
+
   it('should refuse a key already used with other data', async () => {
     const { service, repository } = createService();
     repository.create.mockResolvedValue(createOrderEntity());
@@ -52,24 +72,6 @@ describe('OrderService', () => {
       statusCode: 409,
       id: 'idempotency_conflict',
     });
-  });
-
-  it('should expire only orders that are still overdue when locked', async () => {
-    const overdue = createService(createOrderEntity('awaiting_payment', 'pending', new Date(0)));
-    overdue.repository.findOverdueIds.mockResolvedValue(['order-1']);
-    await overdue.service.expireOverdueOrders();
-    expect(overdue.changes).toEqual([
-      expect.objectContaining({
-        order: { status: 'cancelled' },
-        payment: { status: 'expired' },
-        shouldRestock: true,
-      }),
-    ]);
-
-    const paid = createService(createOrderEntity('paid', 'approved', new Date(0)));
-    paid.repository.findOverdueIds.mockResolvedValue(['order-1']);
-    await paid.service.expireOverdueOrders();
-    expect(paid.changes).toEqual([null]);
   });
 
   it.each([
@@ -99,18 +101,17 @@ describe('OrderService', () => {
     ['paid', 'approved', 'refunded'],
     ['awaiting_payment', 'pending', 'cancelled'],
   ] as const)('should return the stock when cancelling an order in %s', async (from, payment, result) => {
-    const { service, changes } = createService(createOrderEntity(from, payment));
+    const { service, changes, adapter } = createService(createOrderEntity(from, payment));
     await service.updateStatus('order-1', { ...PAYLOAD, status: 'cancelled' });
     expect(changes[0]).toMatchObject({ payment: { status: result }, shouldRestock: true });
+    expect(adapter.runAction).toHaveBeenCalledWith('gateway-1', from === 'paid' ? 'refund' : 'cancel');
   });
 
   it('should tell when the order does not exist', async () => {
     const { service, repository } = createService();
     repository.findById.mockResolvedValue(null);
-    repository.findByToken.mockResolvedValue(null);
     const notFound = { statusCode: 404, id: 'order_not_found' };
     await expect(service.getOrderById('x')).rejects.toMatchObject(notFound);
-    await expect(service.getOrderByToken('x')).rejects.toMatchObject(notFound);
   });
 });
 
