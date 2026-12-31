@@ -58,6 +58,21 @@ export const MutedText = styled.p(({ theme }) => ({
   lineHeight: 1.55,
 }));
 
+export const AdminHeader = styled.header({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: 16,
+});
+
+export const AdminToolbar = styled.div({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 360px) minmax(0, 240px)',
+  gap: 16,
+  [MOBILE]: { gridTemplateColumns: 'minmax(0, 1fr)' },
+});
+
 export const AdminPage = styled.div({
   display: 'flex',
   flexDirection: 'column',

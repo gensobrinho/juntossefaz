@@ -21,3 +21,5 @@ export function maskPhone(value: string): string {
 export function maskZipCode(value: string): string {
   return onlyDigits(value).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
 }
+
+export const parseCents = (value: string) => Number(onlyDigits(value).slice(0, 9));
