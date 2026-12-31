@@ -3,6 +3,8 @@ import { AppError } from '../../utils/AppError.js';
 import { HttpResponse, type ControllerResponse } from '../../utils/HttpResponse.js';
 import { loginSchema, type LoginResponse, type PublicUser } from './auth.model.js';
 import type { AuthService } from './auth.service.js';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
@@ -15,7 +17,7 @@ export class AuthController {
 
   async me(req: Request): Promise<ControllerResponse<PublicUser>> {
     if (!req.user) {
-      throw new AppError(401, 'unauthorized', 'Usuário não autenticado');
+      throw new AppError(401, ErrorIdEnum.unauthorized, TEXTS.auth.unauthenticated);
     }
 
     const user = await this.authService.getMe(req.user.id);

@@ -11,6 +11,8 @@ import type {
 } from './product.model.js';
 import type { ProductRepository } from './product.repository.js';
 import { buildSearchText, buildSlug, normalizeText } from './product.text.js';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
 export class ProductService {
   constructor(
@@ -76,8 +78,8 @@ export class ProductService {
     if (!wasUpdated) {
       throw new AppError(
         409,
-        'stock_changed',
-        `O estoque mudou para ${product.stock} enquanto você editava. Recarregue a página antes de salvar.`,
+        ErrorIdEnum.stockChanged,
+        TEXTS.products.stockChanged(product.stock),
       );
     }
 
@@ -92,7 +94,7 @@ export class ProductService {
 
   private requireProduct(product: Product | null): Product {
     if (!product) {
-      throw new AppError(404, 'product_not_found', 'Produto não encontrado.');
+      throw new AppError(404, ErrorIdEnum.productNotFound, TEXTS.products.notFound);
     }
     return product;
   }

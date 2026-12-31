@@ -1,9 +1,10 @@
 import 'dotenv/config';
+import TEXTS from '../i18n/index.js';
 
 function required(name: string): string {
   const value = process.env[name];
   if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
+    throw new Error(TEXTS.env.missing(name));
   }
   return value;
 }

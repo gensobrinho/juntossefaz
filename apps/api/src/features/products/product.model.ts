@@ -1,5 +1,8 @@
 import type { ProductStatus } from '@prisma/client';
 import { z } from 'zod';
+import TEXTS from '../../i18n/index.js';
+
+const { validation: texts } = TEXTS.products;
 
 const MAX_IMAGES = 10;
 const MAX_PRICE_IN_CENTS = 999_999_999;
@@ -8,20 +11,20 @@ const MAX_STOCK = 999_999;
 const text = (max: number, message: string) => z.string().trim().min(1, message).max(max);
 
 const productFields = {
-  name: text(120, 'Nome é obrigatório'),
-  category: text(60, 'Categoria é obrigatória'),
-  summary: text(160, 'Resumo é obrigatório'),
-  description: text(5000, 'Descrição é obrigatória'),
-  priceInCents: z.number().int().min(1, 'Preço deve ser maior que zero').max(MAX_PRICE_IN_CENTS),
+  name: text(120, texts.name),
+  category: text(60, texts.category),
+  summary: text(160, texts.summary),
+  description: text(5000, texts.description),
+  priceInCents: z.number().int().min(1, texts.price).max(MAX_PRICE_IN_CENTS),
   images: z
-    .array(z.object({ url: z.string().min(1), alt: text(200, 'Descrição da imagem é obrigatória') }))
-    .min(1, 'Inclua ao menos uma imagem')
-    .max(MAX_IMAGES, `Use no máximo ${MAX_IMAGES} imagens`),
+    .array(z.object({ url: z.string().min(1), alt: text(200, texts.imageAlt) }))
+    .min(1, texts.imagesMin)
+    .max(MAX_IMAGES, texts.imagesMax(MAX_IMAGES)),
   status: z.enum(['active', 'hidden']),
   isFeatured: z.boolean(),
 };
 
-const stock = z.number().int().min(0, 'Estoque não pode ser negativo').max(MAX_STOCK);
+const stock = z.number().int().min(0, texts.stock).max(MAX_STOCK);
 
 export const createProductSchema = z.object({ ...productFields, stock });
 
@@ -29,7 +32,7 @@ export const updateProductSchema = z
   .object({ ...productFields, stock: stock.optional(), previousStock: stock.optional() })
   .refine((input) => (input.stock === undefined) === (input.previousStock === undefined), {
     path: ['previousStock'],
-    message: 'Informe o estoque anterior para alterar o estoque',
+    message: texts.previousStock,
   });
 
 export const getProductsSchema = z.object({

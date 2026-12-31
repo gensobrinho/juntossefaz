@@ -2,6 +2,8 @@ import type { IHashAdapter, IJwtAdapter } from '../../adapters/types.js';
 import { AppError } from '../../utils/AppError.js';
 import type { AuthRepository } from './auth.repository.js';
 import type { LoginInput, LoginResponse, PublicUser } from './auth.model.js';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
 function toPublicUser(user: { id: string; name: string }): PublicUser {
   return {
@@ -22,13 +24,13 @@ export class AuthService {
     const user = await this.authRepository.findByUsername(username);
 
     if (!user) {
-      throw new AppError(401, 'invalid_credentials', 'Credenciais inválidas');
+      throw new AppError(401, ErrorIdEnum.invalidCredentials, TEXTS.auth.invalidCredentials);
     }
 
     const isValid = await this.hashAdapter.compare(input.password, user.passwordHash);
 
     if (!isValid) {
-      throw new AppError(401, 'invalid_credentials', 'Credenciais inválidas');
+      throw new AppError(401, ErrorIdEnum.invalidCredentials, TEXTS.auth.invalidCredentials);
     }
 
     const accessToken = this.jwtAdapter.sign({
@@ -42,7 +44,7 @@ export class AuthService {
     const user = await this.authRepository.findById(userId);
 
     if (!user) {
-      throw new AppError(401, 'invalid_session', 'Sessão inválida');
+      throw new AppError(401, ErrorIdEnum.invalidSession, TEXTS.auth.invalidSession);
     }
 
     return toPublicUser(user);

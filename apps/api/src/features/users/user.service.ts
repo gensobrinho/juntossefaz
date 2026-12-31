@@ -7,6 +7,8 @@ import type {
   UpdateUserInput,
 } from './user.model.js';
 import type { UserRepository } from './user.repository.js';
+import TEXTS from '../../i18n/index.js';
+import { ErrorIdEnum } from '../../types/ErrorIdEnum.js';
 
 function toPublicUser(user: { id: string; name: string }): PublicUser {
   return {
@@ -30,7 +32,7 @@ export class UserService {
     const user = await this.userRepository.findById(id);
 
     if (!user) {
-      throw new AppError(404, 'user_not_found', 'Usuário não encontrado');
+      throw new AppError(404, ErrorIdEnum.userNotFound, TEXTS.users.notFound);
     }
 
     return toPublicUser(user);
@@ -41,7 +43,7 @@ export class UserService {
     const existing = await this.userRepository.findByUsername(username);
 
     if (existing) {
-      throw new AppError(400, 'username_taken', 'Username já está em uso');
+      throw new AppError(400, ErrorIdEnum.usernameTaken, TEXTS.users.usernameTaken);
     }
 
     const passwordHash = await this.hashAdapter.hash(input.password);
@@ -58,7 +60,7 @@ export class UserService {
     const existing = await this.userRepository.findById(id);
 
     if (!existing) {
-      throw new AppError(404, 'user_not_found', 'Usuário não encontrado');
+      throw new AppError(404, ErrorIdEnum.userNotFound, TEXTS.users.notFound);
     }
 
     let username = existing.username;
@@ -68,7 +70,7 @@ export class UserService {
       const conflict = await this.userRepository.findByUsername(username);
 
       if (conflict && conflict.id !== id) {
-        throw new AppError(400, 'username_taken', 'Username já está em uso');
+        throw new AppError(400, ErrorIdEnum.usernameTaken, TEXTS.users.usernameTaken);
       }
     }
 
@@ -89,13 +91,13 @@ export class UserService {
     const user = await this.userRepository.findById(userId);
 
     if (!user) {
-      throw new AppError(404, 'user_not_found', 'Usuário não encontrado');
+      throw new AppError(404, ErrorIdEnum.userNotFound, TEXTS.users.notFound);
     }
 
     const isValid = await this.hashAdapter.compare(input.currentPassword, user.passwordHash);
 
     if (!isValid) {
-      throw new AppError(400, 'invalid_current_password', 'Senha atual inválida');
+      throw new AppError(400, ErrorIdEnum.invalidCurrentPassword, TEXTS.users.invalidCurrentPassword);
     }
 
     const passwordHash = await this.hashAdapter.hash(input.newPassword);
@@ -106,7 +108,7 @@ export class UserService {
     const existing = await this.userRepository.findById(id);
 
     if (!existing) {
-      throw new AppError(404, 'user_not_found', 'Usuário não encontrado');
+      throw new AppError(404, ErrorIdEnum.userNotFound, TEXTS.users.notFound);
     }
 
     try {
@@ -114,8 +116,8 @@ export class UserService {
     } catch {
       throw new AppError(
         400,
-        'user_has_demo_items',
-        'Não é possível excluir usuário com itens de exemplo vinculados',
+        ErrorIdEnum.userHasDemoItems,
+        TEXTS.users.hasDemoItems,
       );
     }
   }
