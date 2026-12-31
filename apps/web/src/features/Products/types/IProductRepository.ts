@@ -10,8 +10,14 @@ export type TGetProductsParams = {
   limit?: number;
 };
 
+export type TProductPayload = Omit<TProduct, 'id' | 'slug' | 'createdAt' | 'updatedAt'>;
+
 export interface IProductRepository {
   getProducts(params: TGetProductsParams): Promise<TPaginated<TProduct>>;
   getProductBySlug(slug: string): Promise<TProduct>;
+  getProductById(id: string): Promise<TProduct>;
   getCategories(): Promise<string[]>;
+  createProduct(payload: TProductPayload): Promise<TProduct>;
+  updateProduct(id: string, payload: TProductPayload): Promise<TProduct>;
+  deleteProduct(id: string): Promise<void>;
 }

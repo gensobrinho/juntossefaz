@@ -14,6 +14,8 @@ import { RoutesEnum } from '../types/RoutesEnum';
 import { PrivateRoute } from './PrivateRoute';
 
 const DashboardScreen = lazy(() => import('@features/Dashboard/views/DashboardScreen'));
+const ProductListScreen = lazy(() => import('@features/Products/views/admin/ProductListScreen'));
+const ProductFormScreen = lazy(() => import('@features/Products/views/admin/ProductFormScreen'));
 
 export function AppRouter() {
   const [queryClient] = useState(() => new QueryClient({
@@ -38,6 +40,9 @@ export function AppRouter() {
           <Route element={<PrivateRoute />}>
             <Route element={<AdminLayout />}>
               <Route path={RoutesEnum.ADMIN} element={<DashboardScreen />} />
+              <Route path={RoutesEnum.ADMIN_PRODUCTS} element={<ProductListScreen />} />
+              <Route path={RoutesEnum.ADMIN_PRODUCT_CREATE} element={<ProductFormScreen />} />
+              <Route path={RoutesEnum.ADMIN_PRODUCT_EDIT} element={<ProductFormScreen />} />
             </Route>
           </Route>
         </Routes>
