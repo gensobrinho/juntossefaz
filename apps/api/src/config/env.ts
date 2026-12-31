@@ -8,8 +8,11 @@ function required(name: string): string {
   return value;
 }
 
+const port = Number(process.env.PORT) || 8000;
+
 export const env = {
-  port: Number(process.env.PORT) || 8000,
+  port,
+  apiUrl: (process.env.API_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
   databaseUrl: required('DATABASE_URL'),
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '8h',

@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { createContainer } from './container.js';
+import { createAdminRouter } from './api/v1/admin.js';
 import { createV1Router } from './api/v1/index.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -9,6 +10,7 @@ export function createApp() {
   const container = createContainer();
 
   app.use(cors());
+  app.use('/admin', createAdminRouter(container));
   app.use(express.json());
 
   app.get('/health', (_req, res) => {

@@ -2,6 +2,18 @@ import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../utils/AppError.js';
 
+function getBodyError(error: unknown): AppError | null {
+  const type = error instanceof Error && 'type' in error ? error.type : null;
+
+  if (type === 'entity.too.large') {
+    return new AppError(413, 'payload_too_large', 'Os dados enviados são grandes demais. Use menos imagens.');
+  }
+  if (type === 'entity.parse.failed') {
+    return new AppError(400, 'invalid_json', 'JSON inválido');
+  }
+  return null;
+}
+
 export function errorHandler(
   error: unknown,
   _req: Request,
@@ -28,6 +40,13 @@ export function errorHandler(
       timestamp: new Date().toISOString(),
       id: 'validation_error',
     });
+    return;
+  }
+
+  const bodyError = getBodyError(error);
+
+  if (bodyError) {
+    res.status(bodyError.statusCode).json(bodyError.toTError());
     return;
   }
 

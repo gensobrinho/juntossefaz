@@ -9,6 +9,11 @@ import { UserController } from './features/users/user.controller.js';
 import { DemoRepository } from './features/demo/demo.repository.js';
 import { DemoService } from './features/demo/demo.service.js';
 import { DemoController } from './features/demo/demo.controller.js';
+import { ImageRepository } from './features/images/image.repository.js';
+import { ImageService } from './features/images/image.service.js';
+import { ProductRepository } from './features/products/product.repository.js';
+import { ProductService } from './features/products/product.service.js';
+import { ProductController } from './features/products/product.controller.js';
 
 export type AppContainer = ReturnType<typeof createContainer>;
 
@@ -20,14 +25,19 @@ export function createContainer() {
   const authRepository = new AuthRepository(prisma);
   const userRepository = new UserRepository(prisma);
   const demoRepository = new DemoRepository(prisma);
+  const imageRepository = new ImageRepository(prisma);
+  const productRepository = new ProductRepository(prisma);
 
   const authService = new AuthService(authRepository, hashAdapter, jwtAdapter);
   const userService = new UserService(userRepository, hashAdapter);
   const demoService = new DemoService(demoRepository);
+  const imageService = new ImageService(imageRepository, env.apiUrl);
+  const productService = new ProductService(productRepository, imageService);
 
   const authController = new AuthController(authService);
   const userController = new UserController(userService);
   const demoController = new DemoController(demoService);
+  const productController = new ProductController(productService);
 
   return {
     prisma,
@@ -36,5 +46,7 @@ export function createContainer() {
     authController,
     userController,
     demoController,
+    imageService,
+    productController,
   };
 }

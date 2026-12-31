@@ -26,3 +26,35 @@ model DemoItem {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+enum ProductStatus {
+  active
+  hidden
+}
+
+model Product {
+  id           String        @id @default(uuid())
+  slug         String        @unique
+  name         String
+  summary      String
+  description  String
+  category     String
+  searchText   String
+  priceInCents Int
+  stock        Int
+  images       Json
+  status       ProductStatus @default(active)
+  isFeatured   Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, category])
+  @@index([status, createdAt])
+}
+
+model Image {
+  id          String   @id
+  contentType String
+  data        Bytes
+  createdAt   DateTime @default(now())
+}
