@@ -23,6 +23,14 @@ export const AUTH_API = {
   },
 } as const;
 
+export const PRODUCT_API = {
+  ENTRY_POINTS: {
+    PRODUCTS: '/products',
+    CATEGORIES: '/categories',
+    ADMIN_PRODUCTS: '/admin/products',
+  },
+} as const;
+
 export const DEMO_API = {
   ENTRY_POINTS: {
     GET_ITEMS: '/demo',

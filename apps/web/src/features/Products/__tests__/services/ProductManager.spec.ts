@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { createProductManagerMocks, PRODUCT_TEST_PAYLOAD } from '../../mocks/product-manager.mock';
+import { createProductSeed } from '../../mocks/products.mock';
 import { ProductManager } from '../../services/ProductManager';
+
+const [product] = createProductSeed();
 
 describe('ProductManager', () => {
   let manager: ProductManager;
@@ -11,16 +14,16 @@ describe('ProductManager', () => {
     manager = new ProductManager(mocks.repository);
   });
 
-  it('should list only active products in the store catalog', async () => {
+  it('should list the store catalog with the default page size', async () => {
     await manager.getCatalog({ category: 'Casa' });
-    expect(mocks.repository.getProducts).toHaveBeenCalledWith({
-      category: 'Casa', status: 'active', page: 1, limit: 8,
+    expect(mocks.repository.getCatalog).toHaveBeenCalledWith({
+      category: 'Casa', page: 1, limit: 8,
     });
   });
 
-  it('should include hidden products in the admin list', async () => {
+  it('should list the products of the admin panel', async () => {
     await manager.getAdminProducts({ page: 2 });
-    expect(mocks.repository.getProducts).toHaveBeenCalledWith({ page: 2, limit: 10 });
+    expect(mocks.repository.getAdminProducts).toHaveBeenCalledWith({ page: 2, limit: 10 });
   });
 
   it('should create a product with trimmed texts when there is no id', async () => {
@@ -31,8 +34,17 @@ describe('ProductManager', () => {
     expect(mocks.repository.updateProduct).not.toHaveBeenCalled();
   });
 
-  it('should update the product when there is an id', async () => {
-    await manager.saveProduct('prod-1', PRODUCT_TEST_PAYLOAD);
-    expect(mocks.repository.updateProduct).toHaveBeenCalledWith('prod-1', PRODUCT_TEST_PAYLOAD);
+  it('should send the previous stock when the stock was edited', async () => {
+    await manager.saveProduct(product, PRODUCT_TEST_PAYLOAD);
+    expect(mocks.repository.updateProduct).toHaveBeenCalledWith(
+      product.id, { ...PRODUCT_TEST_PAYLOAD, previousStock: product.stock },
+    );
+  });
+
+  it('should not send the stock when it was not edited', async () => {
+    await manager.saveProduct(product, { ...PRODUCT_TEST_PAYLOAD, stock: product.stock });
+    const [, payload] = mocks.repository.updateProduct.mock.calls[0];
+    expect(payload).not.toHaveProperty('stock');
+    expect(payload).not.toHaveProperty('previousStock');
   });
 });

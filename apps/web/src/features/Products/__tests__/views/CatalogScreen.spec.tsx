@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../mocks/product-services.mock';
 import CatalogScreen from '../../views/CatalogScreen';
 
 const getNames = () => screen.getAllByRole('article').map((card) => card.querySelector('a')?.textContent);

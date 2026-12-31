@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import TEXTS from '@shared/i18n';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../mocks/product-services.mock';
 import '../../mocks/resize-image.mock';
 import { mockGetProducts, productMockStore } from '../../mocks/product-responses.mock';
 import ProductFormScreen from '../../views/admin/ProductFormScreen';

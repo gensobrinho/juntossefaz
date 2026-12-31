@@ -15,7 +15,8 @@ export const PRODUCT_TEST_PAYLOAD: TProductPayload = {
 
 export function createProductManagerMocks() {
   const repository = {
-    getProducts: jest.fn<IProductRepository['getProducts']>(),
+    getCatalog: jest.fn<IProductRepository['getCatalog']>(),
+    getAdminProducts: jest.fn<IProductRepository['getAdminProducts']>(),
     getProductBySlug: jest.fn<IProductRepository['getProductBySlug']>(),
     getProductById: jest.fn<IProductRepository['getProductById']>(),
     getCategories: jest.fn<IProductRepository['getCategories']>(),

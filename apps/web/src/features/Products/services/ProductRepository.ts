@@ -1,40 +1,54 @@
-import {
-  mockCreateProduct,
-  mockDeleteProduct,
-  mockGetCategories,
-  mockGetProductById,
-  mockGetProductBySlug,
-  mockGetProducts,
-  mockUpdateProduct,
-} from '../mocks/product-responses.mock';
-import type { IProductRepository, TGetProductsParams, TProductPayload } from '../types/IProductRepository';
+import { PRODUCT_API, type DemoApi } from '@shared/api';
+import type { TPaginated } from '../../../shared/types/TPaginated';
+import type {
+  IProductRepository, TGetProductsParams, TProductPayload, TProductUpdatePayload,
+} from '../types/IProductRepository';
+import type { TProduct } from '../types/TProduct';
+
+const { ENTRY_POINTS } = PRODUCT_API;
+const SAVE_CONFIG = { timeout: 30_000 };
 
 export class ProductRepository implements IProductRepository {
-  getProducts(params: TGetProductsParams) {
-    return mockGetProducts(params);
+  constructor(private readonly api: DemoApi) {}
+
+  async getCatalog(params: TGetProductsParams) {
+    const response = await this.api.get<TPaginated<TProduct>>(ENTRY_POINTS.PRODUCTS, { params });
+    return response.data;
   }
 
-  getProductBySlug(slug: string) {
-    return mockGetProductBySlug(slug);
+  async getAdminProducts(params: TGetProductsParams) {
+    const response = await this.api.get<TPaginated<TProduct>>(ENTRY_POINTS.ADMIN_PRODUCTS, { params });
+    return response.data;
   }
 
-  getProductById(id: string) {
-    return mockGetProductById(id);
+  async getProductBySlug(slug: string) {
+    const response = await this.api.get<TProduct>(`${ENTRY_POINTS.PRODUCTS}/${encodeURIComponent(slug)}`);
+    return response.data;
   }
 
-  getCategories() {
-    return mockGetCategories();
+  async getProductById(id: string) {
+    const response = await this.api.get<TProduct>(`${ENTRY_POINTS.ADMIN_PRODUCTS}/${encodeURIComponent(id)}`);
+    return response.data;
   }
 
-  createProduct(payload: TProductPayload) {
-    return mockCreateProduct(payload);
+  async getCategories() {
+    const response = await this.api.get<string[]>(ENTRY_POINTS.CATEGORIES);
+    return response.data;
   }
 
-  updateProduct(id: string, payload: TProductPayload) {
-    return mockUpdateProduct(id, payload);
+  async createProduct(payload: TProductPayload) {
+    const response = await this.api.post<TProduct>(ENTRY_POINTS.ADMIN_PRODUCTS, payload, SAVE_CONFIG);
+    return response.data;
   }
 
-  deleteProduct(id: string) {
-    return mockDeleteProduct(id);
+  async updateProduct(id: string, payload: TProductUpdatePayload) {
+    const response = await this.api.put<TProduct>(
+      `${ENTRY_POINTS.ADMIN_PRODUCTS}/${encodeURIComponent(id)}`, payload, SAVE_CONFIG,
+    );
+    return response.data;
+  }
+
+  async deleteProduct(id: string) {
+    await this.api.delete(`${ENTRY_POINTS.ADMIN_PRODUCTS}/${encodeURIComponent(id)}`);
   }
 }

@@ -1,8 +1,8 @@
 import { createMockStore, MockApiError, mockResponse } from '../../../shared/mocks/mockApi';
 import { normalizeText } from '../../../shared/utils/format';
 import { paginate } from '../../../shared/utils/paginate';
-import type { TGetProductsParams, TProductPayload } from '../types/IProductRepository';
-import type { TProduct, TProductSort } from '../types/TProduct';
+import type { TGetProductsParams, TProductPayload, TProductUpdatePayload } from '../types/IProductRepository';
+import type { TProduct, TProductSort, TProductStatus } from '../types/TProduct';
 import { createProductSeed } from './products.mock';
 
 export const productMockStore = createMockStore<TProduct[]>('products', createProductSeed);
@@ -30,7 +30,7 @@ function createUniqueSlug(name: string, products: TProduct[]): string {
   return slug;
 }
 
-export async function mockGetProducts(params: TGetProductsParams) {
+export async function mockGetProducts(params: TGetProductsParams & { status?: TProductStatus }) {
   const search = normalizeText(params.search ?? '');
   const products = productMockStore.read()
     .filter((product) => !search || normalizeText(`${product.name} ${product.category}`).includes(search))
@@ -69,9 +69,12 @@ export async function mockCreateProduct(payload: TProductPayload) {
   return mockResponse(product);
 }
 
-export async function mockUpdateProduct(id: string, payload: TProductPayload) {
+export async function mockUpdateProduct(id: string, { previousStock, ...payload }: TProductUpdatePayload) {
   const products = productMockStore.read();
   const current = requireProduct(products.find((item) => item.id === id));
+  if (previousStock !== undefined && previousStock !== current.stock) {
+    throw new MockApiError(409, 'stock_changed', `O estoque mudou para ${current.stock}.`);
+  }
   const updated: TProduct = { ...current, ...payload, updatedAt: new Date().toISOString() };
   productMockStore.write(products.map((item) => (item.id === id ? updated : item)));
   return mockResponse(updated);

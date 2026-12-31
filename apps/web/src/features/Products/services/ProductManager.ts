@@ -19,16 +19,15 @@ export class ProductManager {
   constructor(private readonly repository: IProductRepository) {}
 
   getCatalog(params: TGetProductsParams): Promise<TPaginated<TProduct>> {
-    return this.repository.getProducts({
+    return this.repository.getCatalog({
       ...params,
-      status: 'active',
       page: params.page ?? 1,
       limit: params.limit ?? CATALOG_PAGE_SIZE,
     });
   }
 
   getAdminProducts(params: TGetProductsParams): Promise<TPaginated<TProduct>> {
-    return this.repository.getProducts({
+    return this.repository.getAdminProducts({
       ...params,
       page: params.page ?? 1,
       limit: params.limit ?? ADMIN_PAGE_SIZE,
@@ -47,11 +46,17 @@ export class ProductManager {
     return this.repository.getCategories();
   }
 
-  saveProduct(id: string | null, payload: TProductPayload): Promise<TProduct> {
+  saveProduct(current: TProduct | null, payload: TProductPayload): Promise<TProduct> {
     const normalized = normalizePayload(payload);
-    return id
-      ? this.repository.updateProduct(id, normalized)
-      : this.repository.createProduct(normalized);
+    if (!current) {
+      return this.repository.createProduct(normalized);
+    }
+
+    const { stock, ...fields } = normalized;
+    return this.repository.updateProduct(
+      current.id,
+      stock === current.stock ? fields : { ...fields, stock, previousStock: current.stock },
+    );
   }
 
   deleteProduct(id: string): Promise<void> {

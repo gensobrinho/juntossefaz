@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import { StoreLayout } from '../../../../_app/layout/StoreLayout';
 import { vanillaStore } from '../../../../shared/store';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../../Products/mocks/product-services.mock';
 import ProductScreen from '../../../Products/views/ProductScreen';
 
 const renderProduct = (slug: string) => renderWithProviders(

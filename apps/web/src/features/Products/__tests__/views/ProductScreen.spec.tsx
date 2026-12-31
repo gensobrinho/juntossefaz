@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import { renderWithProviders } from '../../../../shared/utils/testSetup';
+import '../../mocks/product-services.mock';
 import productManager from '../../services';
 import ProductGallery from '../../views/ProductGallery';
 import ProductScreen from '../../views/ProductScreen';

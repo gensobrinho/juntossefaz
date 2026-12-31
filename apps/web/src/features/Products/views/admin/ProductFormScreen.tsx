@@ -29,7 +29,7 @@ function ProductForm({ product }: { product: TProduct | null }) {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isDeleteOpen, setDeleteOpen] = useState(false);
   const { categories } = useCategories();
-  const { saveProduct, isSaving } = useSaveProduct(product?.id ?? null);
+  const { saveProduct, isSaving } = useSaveProduct(product);
   const { deleteProduct, isDeleting } = useDeleteProduct();
 
   const handleSubmit = async (event: FormEvent) => {
