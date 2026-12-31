@@ -113,6 +113,12 @@ export const Waiting = styled.p(({ theme }) => ({
   fontSize: 15,
 }));
 
+export const ConfirmHint = styled.p(({ theme }) => ({
+  margin: '10px 0 0',
+  color: theme.colors.default.secondaryText,
+  fontSize: 14,
+}));
+
 export const Actions = styled.div({ display: 'flex', flexWrap: 'wrap', gap: 12 });
 
 export const SimulatorRoot = styled.section(({ theme }) => ({

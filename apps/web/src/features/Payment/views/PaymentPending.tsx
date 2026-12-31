@@ -4,15 +4,18 @@ import TEXTS from '@shared/i18n';
 import type { TPayment } from '@features/Orders/types/TOrder';
 import { PageTitle } from '../../../shared/styles/layout';
 import { useCountdown } from '../hooks/useCountdown';
-import { Countdown, PixArea, PixCode, QrFrame, StatusText, Waiting } from './styles/PaymentScreen.styled';
+import { ConfirmHint, Countdown, PixArea, PixCode, QrFrame, StatusText, Waiting } from './styles/PaymentScreen.styled';
 
 const { pending: texts } = TEXTS.payment;
 
 export interface PaymentPendingProps {
   payment: TPayment;
+  isConfirming: boolean;
+  isDisabled: boolean;
+  onConfirm?: () => void;
 }
 
-export default function PaymentPending({ payment }: PaymentPendingProps) {
+export default function PaymentPending({ payment, isConfirming, isDisabled, onConfirm }: PaymentPendingProps) {
   const remaining = useCountdown(payment.expiresAt);
   const isPix = payment.method === 'pix';
 
@@ -50,9 +53,18 @@ export default function PaymentPending({ payment }: PaymentPendingProps) {
               value={payment.pixCode}
               onFocus={(event) => event.target.select()}
             />
-            <Button onClick={() => void handleCopy()}>{texts.copy}</Button>
+            <Button variant="secondary" onClick={() => void handleCopy()}>{texts.copy}</Button>
           </div>
         </PixArea>
+      )}
+
+      {onConfirm && (
+        <div>
+          <Button isLoading={isConfirming} disabled={isDisabled} onClick={onConfirm}>
+            {isPix ? texts.confirmPix : texts.confirmCard}
+          </Button>
+          <ConfirmHint>{texts.confirmHint}</ConfirmHint>
+        </div>
       )}
 
       <Waiting role="status">

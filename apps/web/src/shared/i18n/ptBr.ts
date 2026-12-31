@@ -171,6 +171,9 @@ const PT_BR = {
       qrCode: 'QR Code do pagamento Pix',
       waiting: 'Aguardando a confirmação do pagamento. Esta página se atualiza sozinha.',
       cancel: 'Cancelar compra',
+      confirmPix: 'Já paguei',
+      confirmCard: 'Pagar',
+      confirmHint: 'Ambiente de testes: a confirmação é simulada e nada é cobrado.',
     },
     unavailable: {
       title: 'Não foi possível gerar o pagamento',
@@ -210,8 +213,7 @@ const PT_BR = {
     },
     simulator: {
       title: 'Simulador de pagamento',
-      description: 'Ambiente de testes: escolha a resposta que vamos pedir ao meio de pagamento.',
-      approved: 'Aprovar',
+      description: 'Veja como a loja reage quando o pagamento não dá certo.',
       declined: 'Recusar',
       expired: 'Vencer prazo',
     },

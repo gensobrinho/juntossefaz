@@ -78,7 +78,14 @@ export default function PaymentScreen() {
       return renderResult(payment.status);
     }
     if (payment.isReady) {
-      return <PaymentPending payment={payment} />;
+      return (
+        <PaymentPending
+          payment={payment}
+          isConfirming={pendingAction === 'approved'}
+          isDisabled={Boolean(pendingAction)}
+          onConfirm={order.isSimulated ? () => runAction('approved') : undefined}
+        />
+      );
     }
     return (
       <>

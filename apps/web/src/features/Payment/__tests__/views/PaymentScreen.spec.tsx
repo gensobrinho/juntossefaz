@@ -43,7 +43,7 @@ describe('PaymentScreen', () => {
     renderPayment(trackingToken);
 
     expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: texts.simulator.approved }));
+    fireEvent.click(screen.getByRole('button', { name: texts.pending.confirmPix }));
 
     expect(await findStatus(texts.approved.title)).toBeTruthy();
     const order = orderMockStore.read().find((item) => item.trackingToken === trackingToken);
@@ -97,6 +97,7 @@ describe('PaymentScreen', () => {
 
     expect(await findStatus(texts.pending.pixTitle)).toBeTruthy();
     expect(screen.queryByText(texts.simulator.title)).toBeNull();
+    expect(screen.queryByRole('button', { name: texts.pending.confirmPix })).toBeNull();
   });
 
   it('should let the customer charge again when the gateway did not answer', async () => {
